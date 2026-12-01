@@ -59,3 +59,17 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Project Overview & Contributing
+
+`rbt-practice-exam` is a Laravel-based web application for RBT practice exams.
+
+### Local Setup
+
+1. Install dependencies with `composer install` and `npm install`.
+2. Copy `.env.example` to `.env`, configure your environment, and run `php artisan key:generate`.
+3. Run database migrations (`php artisan migrate`) and start the dev servers (`php artisan serve` and `npm run dev`).
+
+### Contributing
+
+Contributions, bug reports, and documentation improvements are welcome via issues and pull requests.
