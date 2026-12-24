@@ -9,17 +9,26 @@ class ExamObserver
 {
     /**
      * Handle the Exam "creating" event.
+     *
+     * The slug is only generated once, so the public URL stays the same when the exam is renamed.
      */
     public function creating(Exam $exam): void
     {
-        $exam->slug = Str::slug($exam->title);
+        $exam->slug = $this->uniqueSlug($exam->title);
     }
 
     /**
-     * Handle the Exam "updating" event.
+     * Generate a slug that is not used by another exam.
      */
-    public function updating(Exam $exam): void
+    private function uniqueSlug(string $title): string
     {
-        $exam->slug = Str::slug($exam->title);
+        $base = Str::slug($title);
+        $slug = $base;
+
+        for ($suffix = 2; Exam::query()->where('slug', $slug)->exists(); $suffix++) {
+            $slug = $base . '-' . $suffix;
+        }
+
+        return $slug;
     }
 }

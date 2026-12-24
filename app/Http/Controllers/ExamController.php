@@ -15,6 +15,8 @@ class ExamController extends Controller
 
         $exam = $exams->firstWhere('slug', $slug);
 
+        abort_if(!$exam, 404);
+
         return view('exams.show', compact('exams', 'exam'));
     }
 }
