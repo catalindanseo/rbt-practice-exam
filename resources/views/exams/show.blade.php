@@ -1,26 +1,9 @@
 <html lang="{{ app()->getLocale() }}">
     <head>
-        {{--- --- Meta Data -----------------------------------------------------------------------------------------}}
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <meta name="author" content="RBT Practice Exam - {{ config('app.url') }}">
-        <meta name="keywords" content="rbt, practice, exam, questions, answers, quiz, test, certification, resources, study, guide">
-        <meta name="description" content="">
-
-        <meta property="og:title" content="RBT Practice Exam">
-        <meta property="og:description" content="">
-        <meta property="og:url" content="{{ url()->full() }}">
-        <meta property="og:type" content="website">
-
-        <link rel="canonical" href="{{ url()->full() }}">
-
-        <link rel="icon" href="{{ asset('images/world.svg') }}" type="image/x-icon">
-
-        {{-- --- Title ----------------------------------------------------------------------------------------------}}
-        <title>RBT Practice Exam</title>
+        @include('components.meta', [
+            'title' => $exam->title . ' | RBT Practice Exam',
+            'description' => Str::limit(Str::squish($exam->description ?? ''), 155) ?: 'Take the free ' . $exam->title . ' practice test for the RBT exam, with instant scoring and explanations.',
+        ])
 
         {{--- --- Styles --------------------------------------------------------------------------------------------}}
         @vite('resources/css/app.css')
@@ -38,7 +21,15 @@
 
             <h2 class="text-lg text-gray-700 mt-8"> {{ $exam->description }}</h2>
 
-            <livewire:questions :exam="$exam" />
+            @if($exam->questions()->exists())
+                <livewire:questions :exam="$exam" />
+            @else
+                <p class="mt-8 text-lg text-gray-700">Questions for this practice test are coming soon.</p>
+
+                <a href="{{ route('home') }}" class="mt-8 block bg-blue-500 rounded-full px-4 p-2 max-w-max text-white">
+                    Main menu
+                </a>
+            @endif
         </main>
 
         @include('components.footer')

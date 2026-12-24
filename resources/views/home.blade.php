@@ -1,26 +1,9 @@
 <html lang="{{ app()->getLocale() }}">
     <head>
-        {{--- --- Meta Data -----------------------------------------------------------------------------------------}}
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <meta name="author" content="RBT Practice Exam - {{ config('app.url') }}">
-        <meta name="keywords" content="rbt, practice, exam, questions, answers, quiz, test, certification, resources, study, guide">
-        <meta name="description" content="">
-
-        <meta property="og:title" content="RBT Practice Exam">
-        <meta property="og:description" content="">
-        <meta property="og:url" content="{{ url()->full() }}">
-        <meta property="og:type" content="website">
-
-        <link rel="canonical" href="{{ url()->full() }}">
-
-        <link rel="icon" href="{{ asset('images/world.svg') }}" type="image/x-icon">
-
-        {{-- --- Title ----------------------------------------------------------------------------------------------}}
-        <title>RBT Practice Exam</title>
+        @include('components.meta', [
+            'title' => 'RBT Practice Exam - Free Practice Questions',
+            'description' => 'Prepare for the Registered Behavior Technician (RBT) exam with free online practice tests, instant scoring and detailed explanations.',
+        ])
 
         {{--- --- Styles --------------------------------------------------------------------------------------------}}
         @vite('resources/css/app.css')
@@ -64,25 +47,25 @@
                 <li class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
 
-                    <span class="text-lg text-gray-800">Measurement – 12 questions</span>
+                    <span class="text-lg text-gray-800">Data Collection and Graphing – 13 questions</span>
                 </li>
 
                 <li class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
 
-                    <span class="text-lg text-gray-800">Assessment – 6 questions</span>
+                    <span class="text-lg text-gray-800">Behavior Assessment – 8 questions</span>
                 </li>
 
                 <li class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
 
-                    <span class="text-lg text-gray-800">Skill Acquisition – 24 questions</span>
+                    <span class="text-lg text-gray-800">Behavior Acquisition – 19 questions</span>
                 </li>
 
                 <li class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
 
-                    <span class="text-lg text-gray-800">Behavior Reduction – 12 questions</span>
+                    <span class="text-lg text-gray-800">Behavior Reduction – 14 questions</span>
                 </li>
 
                 <li class="flex items-center space-x-2">
@@ -94,7 +77,7 @@
                 <li class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
 
-                    <span class="text-lg text-gray-800">Professional Conduct and Scope of Practice – 11 questions</span>
+                    <span class="text-lg text-gray-800">Ethics – 11 questions</span>
                 </li>
             </ul>
 
