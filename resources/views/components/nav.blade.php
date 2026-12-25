@@ -1,8 +1,9 @@
 @php($links = [
     [route('home') . '#tests', 'Mock exam'],
-    [route('home') . '#areas', 'Content areas'],
+    [route('home') . '#areas', 'Topics'],
+    [route('study-guide'), 'Study guide'],
     [route('flashcards'), 'Flashcards'],
-    [route('home') . '#faq', 'Exam FAQ'],
+    [route('exam-guide'), 'Exam guide'],
 ])
 
 <header class="band relative flex items-center justify-between gap-4 border-b border-line h-16 print:hidden">
@@ -17,7 +18,7 @@
         <a href="{{ route('home') }}" class="btn btn-quiet -mr-3">Exit</a>
     @else
         {{--- --- Desktop menu --------------------------------------------------------------------------------------}}
-        <nav class="hidden md:flex gap-7" aria-label="Main">
+        <nav class="hidden md:flex gap-5 lg:gap-7" aria-label="Main">
             @foreach($links as [$url, $label])
                 <a href="{{ $url }}" class="py-2 font-semibold hover:text-brand">{{ $label }}</a>
             @endforeach

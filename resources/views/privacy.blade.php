@@ -1,107 +1,76 @@
 @php
     $title = 'Privacy Policy | ' . config('site.name');
-    $description = 'Read the ' . config('site.name') . ' privacy policy: what personal data we collect, why we collect it and how we protect it.';
+    $description = 'The ' . config('site.name') . ' privacy policy: which cookies we use, what is saved when you practice or report a question, and for how long.';
+    $sessionMinutes = config('session.lifetime');
 @endphp
 
-<x-layout :title="$title" :description="$description" :exams="$exams">
-    <h1 class="text-title">Privacy Policy</h1>
+<x-layout :title="$title" :description="$description" :exams="$exams" :breadcrumbs="['Privacy policy' => route('privacy')]">
+    <h1 class="text-title">Privacy policy</h1>
 
-    <h2 class="mt-6 text-heading">Who we are</h2>
-
-    <p class="mt-4 max-w-prose">
-        Our website address is: {{ url('/') }}. We provide free online practice questions for the RBT Certification exam. For more information, be sure to read <a href="{{ route('about') }}" class="link">about us.</a>
+    <p class="mt-5 text-lead max-w-prose">
+        You can use everything on this website without an account and without your name or email address. We don't show ads, we don't use analytics and we don't sell data.
     </p>
 
-    <h2 class="mt-6 text-heading">What personal data we collect and why</h2>
+    <p class="mt-3 text-small text-ink-muted">Last changed on December 25, 2026.</p>
 
-    {{--- --- Comments --------------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Comments</h3>
+    <div class="mt-10 max-w-prose space-y-10">
+        @if(config('site.owner'))
+            <section>
+                <h2 class="text-heading">Who is responsible</h2>
 
-    <p class="mt-3 max-w-prose">
-        When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor’s IP address and browser user agent string to help spam detection.
-    </p>
+                <p class="mt-3">{{ config('site.owner') }} runs this website and is responsible for the data described here.</p>
+            </section>
+        @endif
 
-    {{--- --- Media -----------------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Media</h3>
+        <section>
+            <h2 class="text-heading">Cookies</h2>
 
-    <p class="mt-3 max-w-prose">
-        If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.
-    </p>
+            <p class="mt-3">
+                We use two cookies that the website can't work without. One remembers your test, so a page refresh doesn't lose your answers. The other protects the forms from abuse. Both expire {{ $sessionMinutes }} minutes after your last visit to a page. There are no cookies for ads or for tracking.
+            </p>
+        </section>
 
-    {{--- --- Practice results -------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Practice results and reported questions</h3>
+        <section>
+            <h2 class="text-heading">Your answers and your test</h2>
 
-    <p class="mt-3 max-w-prose">
-        The scores under "Your progress" are saved only in your own browser and are not sent to us. You can clear them on the home page at any time. If you report a problem with a question, we save the question, the reason and the text you write, without your name or email address.
-    </p>
+            <p class="mt-3">
+                While you practice, our server keeps your answers together with your IP address and the type of your browser. This is how the test continues when you come back. The record can't be used after {{ $sessionMinutes }} minutes without activity, and it is then deleted automatically.
+            </p>
+        </section>
 
-    {{--- --- Contact forms ---------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Contact forms</h3>
+        <section>
+            <h2 class="text-heading">Your progress</h2>
 
-    <p class="mt-3 max-w-prose">
-        If you submit information via our contact form, we keep this submission for one year for customer service purposes, but we do not use the information submitted for marketing purposes.
-    </p>
+            <p class="mt-3">
+                The scores under "Your progress" are saved only in your own browser. They are not sent to us. You can clear them on the home page at any time.
+            </p>
+        </section>
 
-    {{--- --- Cookies ---------------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Cookies</h3>
+        <section>
+            <h2 class="text-heading">Reported questions</h2>
 
-    <p class="mt-3 max-w-prose">
-        A cookie is a string of information that a website stores on a visitor’s computer, and that the visitor’s browser provides to the website each time the visitor returns. We use cookies to help identify and track visitors, their usage of our website, and their website access preferences. Visitors who do not wish to have cookies placed on their computers should set their browsers to refuse cookies before using our website.
-    </p>
+            <p class="mt-3">
+                When you report a problem, we save the question, the reason and the text that you write, without your name, email or IP address. Please don't write personal information or anything about a client there. We keep a report until the question is corrected. For one hour we also count the reports from your IP address, to stop spam.
+            </p>
+        </section>
 
-    {{--- --- Embedded content ------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Embedded content from other websites</h3>
+        <section>
+            <h2 class="text-heading">Who can see the data</h2>
 
-    <p class="mt-3 max-w-prose">
-        Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website. These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.
-    </p>
+            <p class="mt-3">
+                We don't share it with other companies, except the hosting company that runs our server. Like any server, it can keep technical logs with IP addresses for security.
+            </p>
+        </section>
 
-    {{--- --- Google Analytics ------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Analytics</h3>
+        <section>
+            <h2 class="text-heading">Your rights</h2>
 
-    <p class="mt-3 max-w-prose">
-        We use Google Analytics, which is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our website. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network. You can opt-out of having your activity on the website made available to Google Analytics by installing the Google Analytics opt-out browser add-on for your web browser. This add-on provides visitors with the ability to prevent their data from being collected and used by Google Analytics, and prevents the Google Analytics JavaScript (ga.js, analytics.js, and dc.js) from sharing information with Google Analytics about visits activity. For more information on the privacy practices of Google, please visit their Privacy & Terms web page.
-    </p>
-
-    {{--- --- Data sharing ----------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Who we share your data with</h3>
-
-    <p class="mt-3 max-w-prose">
-        Except as noted above, we do not share any of your personal data with anyone.
-    </p>
-
-    {{--- --- Retain data -----------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">How long we retain your data</h3>
-
-    <p class="mt-3 max-w-prose">
-        If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue. For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.
-    </p>
-
-    {{--- --- Rights ----------------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">What rights you have over your data</h3>
-
-    <p class="mt-3 max-w-prose">
-        If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.
-    </p>
-
-    {{--- --- Data send -------------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Where we send your data</h3>
-
-    <p class="mt-3 max-w-prose">
-        Visitor comments may be checked through an automated spam detection service.
-    </p>
-
-    {{--- --- Contact information ---------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">Contact</h3>
-
-    <p class="mt-3 max-w-prose">
-        If you have any questions about this Privacy Policy or the practices of this site, please contact us at info1@besttestreview.com.
-    </p>
-
-    {{--- --- Data protection -------------------------------------------------------------------------------}}
-    <h3 class="mt-5 text-lg font-bold">How we protect your data</h3>
-
-    <p class="mt-3 max-w-prose">
-        We use reasonable administrative and managerial measures to safeguard your personal information against loss, theft and unauthorized access, use and modification.
-    </p>
+            <p class="mt-3">
+                Depending on where you live, you can ask to see, correct or delete the data about you, and you can complain to your data protection authority.
+                @if(config('site.email'))
+                    Write to <a href="mailto:{{ config('site.email') }}" class="link">{{ config('site.email') }}</a>.
+                @endif
+            </p>
+        </section>
+    </div>
 </x-layout>

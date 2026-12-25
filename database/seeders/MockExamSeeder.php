@@ -37,9 +37,10 @@ class MockExamSeeder extends Seeder
                 'duration_minutes' => 90,
             ]);
 
-            foreach ($randomizer->shuffleArray($questions) as [$domain, $title, $answers, $explanation]) {
+            foreach ($randomizer->shuffleArray($questions) as [$domain, $title, $answers, $explanation, $task]) {
                 $question = $exam->questions()->create([
                     'domain'              => $domain,
+                    'task'                => $task,
                     'title'               => $title,
                     'explanation_correct' => $explanation,
                     'explanation_wrong'   => 'The correct answer is "' . $answers[0] . '". ' . $explanation,

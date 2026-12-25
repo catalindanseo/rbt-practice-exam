@@ -43,6 +43,22 @@ enum ExamDomain: string implements HasLabel
         };
     }
 
+    /**
+     * Share of the scored questions on the official exam.
+     */
+    public function officialPercent(): int
+    {
+        return (int) round($this->officialQuestions() * 100 / 75);
+    }
+
+    /**
+     * Letter of this area in the outline. The tasks are numbered with it, such as "C.5".
+     */
+    public function letter(): string
+    {
+        return chr(65 + array_search($this, self::cases(), true));
+    }
+
     public function description(): string
     {
         return match ($this) {

@@ -1,13 +1,13 @@
 @php
     use App\Enums\ExamDomain;
 
-    $title = config('site.name') . ' - Free Practice Questions';
-    $description = 'Free RBT practice exam for 2026: an 85-question timed mock exam, practice by content area, flashcards and explanations. No account needed.';
+    $title = 'Free RBT Practice Exam ' . config('site.exam_year') . ': 85 Questions With Answers';
+    $description = 'Free RBT practice exam for the 3rd edition outline: 85 questions in 90 minutes, practice by topic and explained answers. No account needed.';
     $mockExam = $exams->firstWhere('duration_minutes', '!=', null);
     $otherExams = $exams->where('id', '!=', $mockExam?->id);
 @endphp
 
-<x-layout :title="$title" :description="$description" :exams="$exams" livewire bands>
+<x-layout :title="$title" :description="$description" :exams="$exams" :schema="[App\Support\Schema::website()]" livewire bands>
     {{--- --- First screen, with a question ready to answer ---------------------------------------------------------}}
     <section class="band bg-brand-subtle pt-9 pb-12 lg:py-20">
         <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:items-center">
@@ -15,7 +15,7 @@
                 <h1 class="text-display">Free RBT practice exam</h1>
 
                 <p class="mt-5 text-lead max-w-prose">
-                    Get ready for the 2026 Registered Behavior Technician® exam. Every answer is explained, all questions are free and you don't need an account.
+                    Get ready for the Registered Behavior Technician® exam with questions on the current outline, the 3rd edition. Every answer is explained, everything is free and you don't need an account.
                 </p>
 
                 <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -63,7 +63,7 @@
         <h2 class="text-title">What is on the RBT exam?</h2>
 
         <p class="mt-4 text-lead max-w-prose">
-            75 scored questions from six content areas, each with four answers. Start with the area you find hard.
+            75 scored questions from six content areas, each with four answers. Start with the area you find hard. The <a href="{{ route('study-guide') }}" class="link">study guide</a> explains all 43 tasks.
         </p>
 
         <div class="exam-bar mt-8" aria-hidden="true">
@@ -163,9 +163,12 @@
             <div>
                 <h2 class="text-title">Know the words before you need them</h2>
 
-                <p class="mt-4 text-lead max-w-prose">Flashcards with the key terms of every content area. Use them on your phone, or print them.</p>
+                <p class="mt-4 text-lead max-w-prose">Read about each task in the study guide, with tables and examples. Then test yourself with the flashcards on your phone, or print them.</p>
 
-                <a href="{{ route('flashcards') }}" class="btn btn-secondary mt-6">Open the flashcards</a>
+                <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <a href="{{ route('study-guide') }}" class="btn btn-secondary">Open the study guide</a>
+                    <a href="{{ route('flashcards') }}" class="btn btn-secondary">Open the flashcards</a>
+                </div>
             </div>
 
             <div class="mt-9 space-y-3 lg:mt-0">
@@ -194,7 +197,9 @@
                     @foreach([
                         'What score do I need to pass?' => 'The result is pass or fail. The BACB sets the passing score with a panel of experts and does not publish a percentage.',
                         'How much does the exam cost?' => 'The BACB application costs $65 and the Pearson VUE exam appointment costs $45.',
-                        'Who can take the exam?' => 'You must be at least 18, have a high school diploma or equivalent, pass a background check, complete a 40-hour training and pass the Initial Competency Assessment. The BACB must then approve your application.',
+                        'How many questions are on the RBT exam?' => '85 multiple-choice questions in 90 minutes. 75 are scored. The other 10 are being tried out and don\'t count.',
+                        'Is the RBT exam hard?' => 'In 2025, 75% of people passed on the first attempt and 38% on a retake. Practice the areas with your lowest score first.',
+                        'Who can take the exam?' => 'You must be at least 18, have a high school diploma or equivalent, pass the background checks, complete a 40-hour training and pass the Initial Competency Assessment. The BACB must then approve your application.',
                         'What happens if I fail?' => 'You can try again after 7 days. You have up to 8 attempts in the 12 months after your application is approved.',
                         'Are these the real exam questions?' => 'No. Our questions are unofficial and only help you practice the same topics.',
                         'What if a question looks wrong?' => 'Select "Report a problem" under the explanation. Your report is saved together with the question, so it can be fixed.',
@@ -205,22 +210,21 @@
                         </div>
                     @endforeach
                 </div>
+
+                <p class="mt-8 max-w-prose">More about the format, the exam day and the pass rates in the <a href="{{ route('exam-guide') }}" class="link">RBT exam guide</a>. New to this job? See <a href="{{ route('career') }}" class="link">how to become an RBT</a>.</p>
             </div>
 
             <aside class="card mt-12 lg:mt-0 lg:p-8">
-                <h2 class="text-heading">What changes in 2027?</h2>
-
-                <p class="mt-2">These rules start on January 1, 2027.</p>
+                <h2 class="text-heading">New from January 2027</h2>
 
                 <ul class="mt-5 space-y-5">
-                    <li><b class="block text-lg text-brand">Every 2 years</b> RBTs renew their certification every two years instead of every year.</li>
+                    <li><b class="block text-lg text-brand">Every 2 years</b> RBTs renew their certification every two years. It used to be every year.</li>
                     <li><b class="block text-lg text-brand">12 units</b> They need 12 professional development units in each two-year cycle. Supervision and ethics requirements still apply.</li>
                     <li><b class="block text-lg text-brand">Australia</b> Residents of Australia can no longer apply for BACB certification.</li>
+                    <li><b class="block text-lg text-brand">Same exam</b> The questions still follow the 3rd edition of the outline.</li>
                 </ul>
 
-                <p class="mt-6 text-small text-ink-muted">
-                    Exam information checked in December 2026 against the <a href="https://www.bacb.com/wp-content/uploads/2026/10/RBTHandbook_261016-a.pdf" class="link">BACB RBT Handbook</a>. Check the BACB website before you apply.
-                </p>
+                <x-checked :sources="['handbook', 'outline', 'results']" class="mt-6" />
             </aside>
         </div>
     </section>

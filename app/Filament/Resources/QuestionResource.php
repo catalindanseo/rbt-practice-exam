@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\ExamDomain;
 use App\Filament\Resources\QuestionResource\Pages;
 use App\Models\Question;
+use App\Support\StudyGuide;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -43,8 +44,13 @@ class QuestionResource extends Resource
                         Forms\Components\Select::make('domain')
                             ->label('Content area')
                             ->options(ExamDomain::class)
-                            ->helperText('Used for the practice by content area and for the score breakdown.')
-                            ->columnSpanFull(),
+                            ->helperText('Used for the practice by content area and for the score breakdown.'),
+
+                        Forms\Components\Select::make('task')
+                            ->label('Task in the outline')
+                            ->options(StudyGuide::taskOptions(...))
+                            ->searchable()
+                            ->helperText('The explanation links to this task in the study guide.'),
 
                         Forms\Components\Textarea::make('title')
                             ->required()
@@ -87,6 +93,11 @@ class QuestionResource extends Resource
 
                 Tables\Columns\TextColumn::make('domain')
                     ->label('Content area')
+                    ->placeholder('Not set')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('task')
+                    ->label('Task')
                     ->placeholder('Not set')
                     ->sortable(),
 

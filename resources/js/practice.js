@@ -1,4 +1,6 @@
-//Alpine components for the tests and for the visitor's results. Livewire brings Alpine.
+//Livewire and Alpine for the tests and for the visitor's results. They are part of this file, and not a separate script,
+//so they don't delay the first paint. Run "npm run build" after every update of Livewire.
+import { Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
 const RESULTS = 'practice-results';
 const HIDE_TIME = 'hide-time';
@@ -150,3 +152,5 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 });
+
+Livewire.start();

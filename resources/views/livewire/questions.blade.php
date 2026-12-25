@@ -53,6 +53,8 @@
                                         <p class="mt-1">{{ $explanation }}</p>
                                     @endif
 
+                                    @include('livewire.partials.study-link', ['question' => $current])
+
                                     <button type="button" x-on:click="$dispatch('report-question', {{ $current->id }})" class="link mt-2 py-1 text-small text-ink">Report a problem</button>
                                 </div>
                             </div>

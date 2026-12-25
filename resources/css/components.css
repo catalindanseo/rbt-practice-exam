@@ -582,6 +582,95 @@ a.card:hover {
     padding: 0 1rem 1rem;
 }
 
+/* Table: on a phone every row becomes a block, with the first cell as its title ------------------------------------------ */
+.table {
+    display: block;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead {
+    display: none;
+}
+
+.table tbody,
+.table tr {
+    display: block;
+}
+
+.table tbody tr {
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.table tbody tr:last-child {
+    border-bottom: 1px solid var(--color-line);
+}
+
+.table th {
+    display: block;
+    font-weight: 700;
+    text-align: left;
+}
+
+.table td {
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.table td[data-label]::before {
+    color: var(--color-ink-muted);
+    content: attr(data-label) ': ';
+}
+
+@media (min-width: 48rem) {
+    .table {
+        display: table;
+    }
+
+    .table thead {
+        display: table-header-group;
+    }
+
+    .table tbody {
+        display: table-row-group;
+    }
+
+    .table tr {
+        display: table-row;
+    }
+
+    .table :is(th, td) {
+        display: table-cell;
+        margin: 0;
+        padding: 0.75rem 1.25rem 0.75rem 0;
+        border-bottom: 1px solid var(--color-line);
+        vertical-align: top;
+    }
+
+    .table thead th {
+        padding-top: 0;
+        border-bottom-width: 2px;
+        color: var(--color-ink-muted);
+        font-size: var(--text-small);
+    }
+
+    .table td[data-label]::before {
+        content: none;
+    }
+}
+
+/* Example in the study guide --------------------------------------------------------------------------------------------- */
+.example {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    background: var(--area-subtle, var(--color-surface-subtle));
+}
+
+.example b:first-child {
+    color: var(--area, var(--color-ink));
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .btn {
         transition:

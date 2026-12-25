@@ -1,13 +1,15 @@
+@use('App\Support\Schema')
 @php
-    $title = 'Free RBT Flashcards | ' . config('site.name');
-    $description = 'Study the key terms for the RBT exam with free flashcards for all six content areas. Print them or save them as a PDF.';
+    $count = collect($flashcards)->sum(fn ($cards) => count($cards));
+    $title = $count . ' Free RBT Flashcards, With PDF | ' . config('site.name');
+    $description = $count . ' free RBT flashcards with the key terms of all six content areas of the 3rd edition outline. Study on your phone, print them or save a PDF.';
 @endphp
 
-<x-layout :title="$title" :description="$description" :exams="$exams">
-    <h1 class="text-title">RBT Flashcards</h1>
+<x-layout :title="$title" :description="$description" :exams="$exams" :breadcrumbs="['Flashcards' => route('flashcards')]" :schema="[Schema::flashcards(array_merge(...array_values($flashcards)))]">
+    <h1 class="text-title">RBT flashcards</h1>
 
     <p class="text-lead max-w-prose mt-4 print:hidden">
-        {{ collect($flashcards)->sum(fn ($cards) => count($cards)) }} key terms for the RBT exam. Say the meaning out loud, then select the card to check it.
+        {{ $count }} key terms for the RBT exam. Say the meaning out loud, then select the card to check it.
     </p>
 
     <button type="button" id="print-cards" class="btn btn-secondary mt-6 print:hidden">
@@ -41,6 +43,8 @@
                     </details>
                 @endforeach
             </div>
+
+            <p class="mt-4 print:hidden"><a href="{{ route('study-guide.area', $domain) }}" class="link">Read the {{ $domain->getLabel() }} study guide</a></p>
         </section>
     @endforeach
 

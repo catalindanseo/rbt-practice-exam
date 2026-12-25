@@ -11,6 +11,7 @@ use App\Models\Exam;
 use App\Models\Question;
 use App\Models\QuestionReport;
 use App\Models\User;
+use App\Support\StudyGuide;
 use Database\Seeders\MockExamSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -49,7 +50,14 @@ class PracticeTest extends TestCase
             $this->assertCount(4, $question->answers);
             $this->assertCount(1, $question->answers->where('is_correct', true));
             $this->assertNotEmpty($question->explanation_correct);
+            $this->assertStringStartsWith($question->domain->letter() . '.', $question->studyTask()['code']);
         }
+
+        //every task of the outline has a question
+        $this->assertEqualsCanonicalizing(
+            array_merge(...array_map(fn (ExamDomain $domain) => array_keys(StudyGuide::area($domain)['tasks']), ExamDomain::cases())),
+            $this->exam->questions->pluck('task')->unique()->values()->all(),
+        );
 
         foreach (ExamDomain::cases() as $domain) {
             $this->assertGreaterThanOrEqual($domain->officialQuestions(), $this->exam->questions->where('domain', $domain)->count());
@@ -271,9 +279,22 @@ class PracticeTest extends TestCase
         }
     }
 
-    public function test_sitemap_lists_the_new_pages(): void
+    public function test_explanations_link_to_the_study_guide(): void
     {
-        $this->get('/sitemaps')
+        $test = Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics]);
+        $question = $test->instance()->currentQuestion;
+        $link = $question->studyTask()['url'];
+
+        $test->assertDontSee($link)
+            ->call('selectAnswer', $this->answerID($question, true))
+            ->assertSee($link);
+    }
+
+    public function test_sitemap_lists_the_practice_pages(): void
+    {
+        $this->get('/sitemaps')->assertRedirect('/sitemap.xml')->assertStatus(301);
+
+        $this->get('/sitemap.xml')
             ->assertOk()
             ->assertSee(url('/practice/ethics'))
             ->assertSee(url('/flashcards'))
