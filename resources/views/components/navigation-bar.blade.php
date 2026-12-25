@@ -25,6 +25,10 @@
                 {{ $exam->title }}
             </a>
         @endforeach
+
+        <a href="{{ route('flashcards') }}" class="block px-4 py-2 {{ request()->routeIs('flashcards') ? 'bg-gray-700' : '' }}">
+            Flashcards
+        </a>
     </div>
 </div>
 

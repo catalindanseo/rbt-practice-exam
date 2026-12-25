@@ -5,8 +5,6 @@
     <url>
         <loc>{{ route('home') }}</loc>
 
-        <lastmod>2025-07-10</lastmod>
-
         <priority>1</priority>
     </url>
 
@@ -14,24 +12,34 @@
         <url>
             <loc>{{ route('exam.show', $exam->slug) }}</loc>
 
-            <lastmod>{{ $exam->created_at->format('Y-m-d') }}</lastmod>
+            <lastmod>{{ $exam->updated_at->format('Y-m-d') }}</lastmod>
+
+            <priority>0.8</priority>
+        </url>
+    @endforeach
+
+    @foreach($domains as $domain)
+        <url>
+            <loc>{{ route('practice.domain', $domain) }}</loc>
 
             <priority>0.8</priority>
         </url>
     @endforeach
 
     <url>
-        <loc>{{ route('about') }}</loc>
+        <loc>{{ route('flashcards') }}</loc>
 
-        <lastmod>2025-07-10</lastmod>
+        <priority>0.8</priority>
+    </url>
+
+    <url>
+        <loc>{{ route('about') }}</loc>
 
         <priority>0.7</priority>
     </url>
 
     <url>
         <loc>{{ route('privacy') }}</loc>
-
-        <lastmod>2025-07-10</lastmod>
 
         <priority>0.5</priority>
     </url>

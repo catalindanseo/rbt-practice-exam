@@ -38,6 +38,13 @@ class ExamResource extends Resource
                 Forms\Components\Textarea::make('description')
                     ->columnSpanFull()
                     ->nullable(),
+
+                Forms\Components\TextInput::make('duration_minutes')
+                    ->label('Time limit (minutes)')
+                    ->helperText('Leave empty for a normal practice test. With a limit, the answers are shown only at the end.')
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(600),
             ]);
     }
 

@@ -2,12 +2,22 @@
 
 namespace App\Livewire;
 
+use App\Enums\ExamDomain;
 use App\Models\Exam;
+use App\Models\Question;
+use App\Support\DomainScore;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Questions extends Component
 {
-    public Exam $exam;
+    #[Locked]
+    public ?Exam $exam = null;
+
+    #[Locked]
+    public ?ExamDomain $domain = null; //practice one content area instead of an exam
+
     public array $answers = [];
     public int $currentIndex = 0;
     public ?int $selectedAnswer = null; //selected answer ID
@@ -16,16 +26,28 @@ class Questions extends Component
 
     public function render()
     {
-        $this->exam->loadMissing('questions.answers');
-
-        return view('livewire.questions');
+        return view('livewire.questions', [
+            'domainScores' => $this->finished && $this->exam
+                ? DomainScore::forQuestions($this->questions, fn (Question $question) => $this->answers[$question->id]['is_correct'] ?? false)
+                : [],
+        ]);
     }
 
     //--- --- Properties ----------------------------------------------------------------------------------------------
 
+    /**
+     * @return Collection<int, Question>
+     */
+    public function getQuestionsProperty(): Collection
+    {
+        if ($this->exam) return $this->exam->loadMissing('questions.answers')->questions;
+
+        return Question::query()->where('domain', $this->domain)->with('answers')->get();
+    }
+
     public function getCurrentQuestionProperty()
     {
-        return $this->exam->questions[$this->currentIndex] ?? null;
+        return $this->questions[$this->currentIndex] ?? null;
     }
 
     public function getQuestionHasResponseProperty(): bool
@@ -99,7 +121,7 @@ class Questions extends Component
         $this->currentIndex = $index;
 
         //select the answer if it has been answered
-        $this->selectedAnswer = $this->answers[$this->exam->questions[$index]->id]['answer_id'] ?? null;
+        $this->selectedAnswer = $this->answers[$this->questions[$index]->id]['answer_id'] ?? null;
     }
 
     public function selectAnswer($answerID)

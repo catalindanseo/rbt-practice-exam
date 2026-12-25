@@ -20,7 +20,7 @@
             <h2 class="mt-6 text-2xl text-gray-900">Who we are</h2>
 
             <p class="mt-4 text-gray-700">
-                Our website address is: https://rbtpracticeexam.com. We provide free online practice questions for the RBT Certification exam. For more information, be sure to read <a href="{{ route('about') }}" class="text-blue-500 underline">about us.</a>
+                Our website address is: {{ url('/') }}. We provide free online practice questions for the RBT Certification exam. For more information, be sure to read <a href="{{ route('about') }}" class="text-blue-500 underline">about us.</a>
             </p>
 
             <h2 class="mt-6 text-2xl text-gray-900">What personal data we collect and why</h2>

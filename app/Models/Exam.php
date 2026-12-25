@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $slug
  * @property string $title
+ * @property string|null $description
+ * @property int|null $duration_minutes Timed exam when set
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

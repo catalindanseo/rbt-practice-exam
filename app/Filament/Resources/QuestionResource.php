@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\ExamDomain;
 use App\Filament\Resources\QuestionResource\Pages;
 use App\Models\Question;
 use Filament\Forms;
@@ -38,6 +39,12 @@ class QuestionResource extends Resource
                             ->searchable(true)
                             ->columnSpanFull()
                             ->required(),
+
+                        Forms\Components\Select::make('domain')
+                            ->label('Content area')
+                            ->options(ExamDomain::class)
+                            ->helperText('Used for the practice by content area and for the score breakdown.')
+                            ->columnSpanFull(),
 
                         Forms\Components\Textarea::make('title')
                             ->required()
@@ -78,6 +85,11 @@ class QuestionResource extends Resource
                     ->searchable()
                     ->sortable(),
 
+                Tables\Columns\TextColumn::make('domain')
+                    ->label('Content area')
+                    ->placeholder('Not set')
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('title')
                     ->label('Question Text')
                     ->searchable()
@@ -94,7 +106,9 @@ class QuestionResource extends Resource
                     ->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('domain')
+                    ->label('Content area')
+                    ->options(ExamDomain::class),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

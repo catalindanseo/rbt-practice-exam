@@ -3,11 +3,13 @@
         <div class="mt-8">
             <h2 class="text-2xl font-medium text-gray-900">Results</h2>
 
-            <div class="mt-4 text-lg">{{ $this->correctQuestionsCount }} of {{ $exam->questions->count() }} Questions answered correctly</div>
+            <div class="mt-4 text-lg">{{ $this->correctQuestionsCount }} of {{ $this->questions->count() }} Questions answered correctly</div>
 
             <div class="mt-6 bg-blue-200 border-blue-300 rounded-md py-3 max-w-max font-medium text-gray-900 text-lg text-center px-8 md:px-12">
-                You have reached {{ $this->correctQuestionsCount }} of {{ $exam->questions->count() }} point(s), ({{ (int) ($this->correctQuestionsCount * 100 / $exam->questions->count()) }}%)
+                You have reached {{ $this->correctQuestionsCount }} of {{ $this->questions->count() }} point(s), ({{ (int) ($this->correctQuestionsCount * 100 / $this->questions->count()) }}%)
             </div>
+
+            @include('livewire.partials.domain-scores')
 
             <a href="{{ route('home') }}" class="mt-8 block bg-blue-500 rounded-full px-4 p-2 max-w-max text-white">
                 Main menu
@@ -16,7 +18,7 @@
     @else
         <div class="mt-8">
             <div class="bg-gray-100 p-3 rounded-b-md flex items-center gap-2 flex-wrap w-full md:max-w-1/2">
-                @foreach($exam->questions as $index => $question)
+                @foreach($this->questions as $index => $question)
                     <div class="border rounded-md py-2 w-9 text-center text-sm cursor-pointer {{ $this->getQuestionStateClasses($question, $index) }}"
                          wire:click="showQuestion({{$index}})"
                     >
@@ -46,7 +48,7 @@
             </div>
 
             <div class="mt-10">
-                <div class="text-gray-800">Question <b>{{ $currentIndex + 1 }}</b> of <b>{{ $exam->questions->count() }}</b></div>
+                <div class="text-gray-800">Question <b>{{ $currentIndex + 1 }}</b> of <b>{{ $this->questions->count() }}</b></div>
 
                 <hr class="w-full text-gray-100 mt-2 mb-4 border-t-2">
 
@@ -88,7 +90,7 @@
 
                 <div class="mt-4 flex justify-end md:max-w-1/2">
                     @if($this->questionHasResponse)
-                        @if($exam->questions->last()->id !== $this->currentQuestion->id)
+                        @if($this->questions->last()->id !== $this->currentQuestion->id)
                             <div class="bg-blue-500 rounded-full text-white text-sm font-medium px-5 py-1.5 cursor-pointer"
                                  wire:click="nextQuestion"
                             >

@@ -22,7 +22,11 @@
             <h2 class="text-lg text-gray-700 mt-8"> {{ $exam->description }}</h2>
 
             @if($exam->questions()->exists())
-                <livewire:questions :exam="$exam" />
+                @if($exam->duration_minutes)
+                    <livewire:mock-exam :exam="$exam" />
+                @else
+                    <livewire:questions :exam="$exam" />
+                @endif
             @else
                 <p class="mt-8 text-lg text-gray-700">Questions for this practice test are coming soon.</p>
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ExamDomain;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Table columns:
  * @property int $id
  * @property int $exam_id
+ * @property ExamDomain|null $domain
  * @property string $title
  * @property string $explanation_correct
  * @property string $explanation_wrong
@@ -39,6 +41,27 @@ class Question extends Model
      * @var array<string>|bool
      */
     protected $guarded = ['id'];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = ['domain' => ExamDomain::class];
+
+    //--- Helpers -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Content areas that have at least one question, in the official order
+     *
+     * @return array<ExamDomain>
+     */
+    public static function practiceDomains(): array
+    {
+        $used = self::query()->whereNotNull('domain')->distinct()->pluck('domain')->all();
+
+        return array_values(array_filter(ExamDomain::cases(), fn (ExamDomain $domain) => in_array($domain, $used, true)));
+    }
 
     //--- Relationships -----------------------------------------------------------------------------------------------
 

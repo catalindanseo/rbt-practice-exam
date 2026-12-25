@@ -2,7 +2,7 @@
     <head>
         @include('components.meta', [
             'title' => 'RBT Practice Exam - Free Practice Questions',
-            'description' => 'Prepare for the Registered Behavior Technician (RBT) exam with free online practice tests, instant scoring and detailed explanations.',
+            'description' => 'Free RBT practice exam for 2026: an 85-question timed mock exam, practice by content area, flashcards and explanations. No account needed.',
         ])
 
         {{--- --- Styles --------------------------------------------------------------------------------------------}}
@@ -19,71 +19,92 @@
                 RBT Practice Exam
             </h1>
 
-            <h2 class="mt-8 text-lg text-gray-700">
-                Our free RBT practice questions will help you prepare for your Registered Behavior Technician certification exam. Our website offers 4 online practice tests. They feature challenging questions along with detailed explanations. Click any of the RBT practice exams listed below to start studying right now!
-            </h2>
+            <p class="mt-8 text-lg text-gray-700">
+                Prepare for the Registered Behavior Technician (RBT) exam with free practice questions based on the 2026 test content outline. Every question comes with an explanation, and you don't need an account.
+            </p>
 
-            <div class="mt-8 space-y-4 text-white text-xl">
-                @foreach($exams as $exam)
-                    <a href="{{ route('exam.show', $exam->slug) }}" class="block bg-blue-500 rounded-full px-4 p-2 max-w-max">
-                        {{ $exam->title }}
+            {{--- --- Practice tests --------------------------------------------------------------------------------}}
+            <h2 class="mt-10 text-3xl text-gray-900">Free RBT practice tests</h2>
+
+            <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                @foreach($exams->sortByDesc('duration_minutes') as $exam)
+                    <a href="{{ route('exam.show', $exam->slug) }}" class="block border rounded-md p-5 hover:bg-blue-50 {{ $exam->duration_minutes ? 'border-blue-500 bg-blue-50' : 'border-gray-300' }}">
+                        <span class="block text-xl font-medium text-blue-700">{{ $exam->title }}</span>
+
+                        <span class="block mt-2 text-gray-700">
+                            {{ $exam->questions_count }} {{ Str::plural('question', $exam->questions_count) }}, {{ $exam->duration_minutes ? $exam->duration_minutes . '-minute timer, score at the end' : 'answers explained as you go' }}
+                        </span>
                     </a>
                 @endforeach
             </div>
 
-            <h2 class="mt-10 text-3xl text-gray-900">
-                RBT Exam
-            </h2>
+            {{--- --- Content areas ---------------------------------------------------------------------------------}}
+            <h2 class="mt-10 text-3xl text-gray-900">What is on the RBT exam?</h2>
 
-            <h3 class="mt-6 text-lg text-gray-700">
-                The Registered Behavior Technician (RBT) exam is a critical step in obtaining RBT certification. After meeting the eligibility requirements and completing 40 hours of training, candidates must take and pass this exam to be certified.
-            </h3>
+            <p class="mt-6 text-lg text-gray-700">
+                The exam has 85 multiple-choice questions with four answer choices, and you have 90 minutes. 75 questions are scored. The other 10 are being tried out for future exams and do not count. The scored questions come from six content areas:
+            </p>
 
-            <h3 class="mt-5 text-lg text-gray-700">
-                The official test is 90 minutes long with 85 questions, but only 75 questions are scored. The other 10 questions are being pre-tested for future exams and will not count towards the final score. The test can be broken down into six content areas, each taking up a specific amount of the exam:
-            </h3>
+            <ul class="mt-5 space-y-4">
+                @foreach(App\Enums\ExamDomain::cases() as $domain)
+                    <li>
+                        <div class="text-lg font-medium text-gray-900">{{ $domain->getLabel() }} – {{ $domain->officialQuestions() }} questions</div>
 
-            <ul class="mt-5 lg:ml-10">
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
+                        <div class="text-gray-700">
+                            {{ $domain->description() }}
 
-                    <span class="text-lg text-gray-800">Data Collection and Graphing – 13 questions</span>
-                </li>
-
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
-
-                    <span class="text-lg text-gray-800">Behavior Assessment – 8 questions</span>
-                </li>
-
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
-
-                    <span class="text-lg text-gray-800">Behavior Acquisition – 19 questions</span>
-                </li>
-
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
-
-                    <span class="text-lg text-gray-800">Behavior Reduction – 14 questions</span>
-                </li>
-
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
-
-                    <span class="text-lg text-gray-800">Documentation and Reporting – 10 questions</span>
-                </li>
-
-                <li class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
-
-                    <span class="text-lg text-gray-800">Ethics – 11 questions</span>
-                </li>
+                            @if(in_array($domain, $practiceDomains, true))
+                                <a href="{{ route('practice.domain', $domain) }}" class="text-blue-700 underline">Practice {{ $domain->getLabel() }}</a>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
             </ul>
 
-            <h3 class="mt-5 text-lg text-gray-700">
-                All of the questions are multiple choice, with four answer choices. The best way to prepare for the RBT is to practice with a mock exam. Start your test prep now by taking our RBT exam practice test!
-            </h3>
+            <p class="mt-6 text-lg text-gray-700">
+                Learn the key terms with our free <a href="{{ route('flashcards') }}" class="text-blue-700 underline">RBT flashcards</a>.
+            </p>
+
+            {{--- --- 2027 changes ----------------------------------------------------------------------------------}}
+            <h2 class="mt-10 text-3xl text-gray-900">What changes in 2027?</h2>
+
+            <p class="mt-6 text-lg text-gray-700">
+                From January 1, 2027, RBTs renew their certification every two years instead of every year. They need 12 professional development units in each two-year cycle. Supervision and ethics requirements still apply. From the same date, residents of Australia can no longer apply for BACB certification.
+            </p>
+
+            {{--- --- FAQ -------------------------------------------------------------------------------------------}}
+            <h2 class="mt-10 text-3xl text-gray-900">RBT exam FAQ</h2>
+
+            <div class="mt-6 space-y-6 text-lg text-gray-700">
+                <div>
+                    <h3 class="font-medium text-gray-900">What score do I need to pass?</h3>
+                    <p class="mt-1">The result is pass or fail. The BACB sets the passing score with a panel of experts and does not publish a percentage.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-medium text-gray-900">How much does the exam cost?</h3>
+                    <p class="mt-1">The BACB application costs $65 and the Pearson VUE exam appointment costs $45.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-medium text-gray-900">Who can take the exam?</h3>
+                    <p class="mt-1">You must be at least 18, have a high school diploma or equivalent, pass a background check, complete a 40-hour training and pass the Initial Competency Assessment. The BACB must then approve your application.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-medium text-gray-900">What happens if I fail?</h3>
+                    <p class="mt-1">You can try again after 7 days. You have up to 8 attempts in the 12 months after your application is approved.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-medium text-gray-900">Are these the real exam questions?</h3>
+                    <p class="mt-1">No. Our questions are unofficial and only help you practice the same topics.</p>
+                </div>
+            </div>
+
+            <p class="mt-8 text-gray-700">
+                Exam information checked in December 2026 against the <a href="https://www.bacb.com/wp-content/uploads/2026/10/RBTHandbook_261016-a.pdf" class="text-blue-700 underline">BACB RBT Handbook</a>. Check the BACB website before you apply.
+            </p>
         </main>
 
         @include('components.footer')

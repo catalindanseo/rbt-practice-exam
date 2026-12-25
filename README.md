@@ -70,6 +70,10 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 2. Copy `.env.example` to `.env`, configure your environment, and run `php artisan key:generate`.
 3. Run database migrations (`php artisan migrate`) and start the dev servers (`php artisan serve` and `npm run dev`).
 
+### Full-Length Mock Exam
+
+The 85 mock exam questions are in `database/data/mock_exam_questions.php`. Add them to the database with `php artisan migrate` and `php artisan db:seed --class=MockExamSeeder`. The seeder can be run more than once and does not change existing exams.
+
 ### Contributing
 
 Contributions, bug reports, and documentation improvements are welcome via issues and pull requests.

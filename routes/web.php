@@ -3,6 +3,7 @@
 //--- --- Controllers -------------------------------------------------------------------------------------------------
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\SitemapController;
 
 //--- --- Support -----------------------------------------------------------------------------------------------------
@@ -26,6 +27,10 @@ Route::get('/privacy-policy', [ApplicationController::class, 'privacy'])->name('
 
 //--- --- Exam --------------------------------------------------------------------------------------------------------
 Route::get('/quizzes/{slug}', [ExamController::class, 'show'])->name('exam.show');
+
+//--- --- Practice ----------------------------------------------------------------------------------------------------
+Route::get('/practice/{domain}', [PracticeController::class, 'domain'])->name('practice.domain');
+Route::get('/flashcards', [PracticeController::class, 'flashcards'])->name('flashcards');
 
 //-- --- Sitemaps ------------------------------------------------------------------------------------------------------
 Route::get('/sitemaps', [SitemapController::class, 'index'])->name('sitemaps');
