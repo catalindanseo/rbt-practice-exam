@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Relationships:
  * @property-read Exam $exam
  * @property-read Collection<Answer> $answers
+ * @property-read Collection<QuestionReport> $reports
  *
  * Methods:
  * @method static Builder|Question query()
@@ -71,6 +72,14 @@ class Question extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class, 'question_id');
+    }
+
+    /**
+     * Problems reported by the visitors
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(QuestionReport::class);
     }
 
     /**

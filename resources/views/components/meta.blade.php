@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 
 <meta property="og:site_name" content="{{ config('site.name') }}">
-<meta name="theme-color" content="#ffc93c">
+<meta name="theme-color" content="#ffffff">
 
 <link rel="canonical" href="{{ url()->current() }}">
 

@@ -1,0 +1,79 @@
+/* Design tokens. The names say what a value is for, so a colour can change in one place. See DESIGN.md. */
+
+@theme static {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Grounds */
+    --color-surface: #ffffff; /* pages, cards, answers */
+    --color-surface-subtle: #f3f6fd; /* quiet panels, letters of the answers */
+
+    /* Text and lines */
+    --color-ink: #141b34; /* text */
+    --color-ink-muted: #525d7c; /* secondary text */
+    --color-line: #dde3f1; /* dividers and card edges */
+    --color-line-control: #8590ae; /* edges of everything that can be pressed */
+    --color-line-edge: #c5cde1; /* lower edge of the secondary button */
+
+    /* Brand: the one action colour */
+    --color-brand: #2b54ee; /* main button, links, chosen answer */
+    --color-brand-hover: #2149dc;
+    --color-brand-strong: #1b3bb8; /* lower edge of the main button, hovered links */
+    --color-brand-soft: #b9c8fb; /* lower edge of the white button on blue */
+    --color-brand-subtle: #e8efff; /* first screen, chosen answer */
+
+    /* Feedback, always together with a word or an icon */
+    --color-success: #0a7549;
+    --color-success-subtle: #e4f7ed;
+    --color-danger: #bf2c1b;
+    --color-danger-subtle: #fdeeeb;
+    --color-warning: #ffc53d; /* marked for review */
+    --color-warning-subtle: #fff4d6;
+    --color-warning-strong: #a86f00; /* bars */
+    --color-warning-ink: #7a5200; /* text and edges */
+    --color-scrim: #141b3499; /* behind a dialog */
+
+    /* The six content areas of the exam */
+    --color-area-data: #0a7079;
+    --color-area-data-subtle: #dff5f5;
+    --color-area-assessment: #7443d6;
+    --color-area-assessment-subtle: #f0eaff;
+    --color-area-acquisition: #b3480a;
+    --color-area-acquisition-subtle: #ffeede;
+    --color-area-reduction: #bd2a6d;
+    --color-area-reduction-subtle: #fee9f2;
+    --color-area-documentation: #0968a6;
+    --color-area-documentation-subtle: #e1f1fd;
+    --color-area-ethics: #4d7013;
+    --color-area-ethics-subtle: #edf6da;
+
+    /* Type */
+    --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
+    --text-display--line-height: 1.06;
+    --text-display--letter-spacing: -0.035em;
+    --text-display--font-weight: 800;
+    --text-title: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+    --text-title--line-height: 1.15;
+    --text-title--letter-spacing: -0.025em;
+    --text-title--font-weight: 800;
+    --text-heading: 1.375rem;
+    --text-heading--line-height: 1.3;
+    --text-heading--letter-spacing: -0.015em;
+    --text-heading--font-weight: 700;
+    --text-question: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+    --text-question--line-height: 1.4;
+    --text-question--letter-spacing: -0.01em;
+    --text-question--font-weight: 650;
+    --text-lead: 1.1875rem;
+    --text-lead--line-height: 1.6;
+    --text-body: 1.0625rem;
+    --text-body--line-height: 1.6;
+    --text-small: 0.9375rem;
+    --text-small--line-height: 1.5;
+
+    /* Shape */
+    --radius-letter: 0.625rem; /* letters, numbers */
+    --radius-control: 0.875rem; /* buttons, answers, fields */
+    --radius-card: 1.25rem; /* cards, panels */
+    --radius-pill: 999px;
+    --shadow-raised: 0 1px 2px #141b3414, 0 12px 32px -8px #141b3429; /* the one card in focus */
+}

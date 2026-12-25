@@ -2,10 +2,13 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Enums\ReportReason;
 use App\Livewire\Questions;
 use App\Models\Question;
 use App\Support\DomainScore;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 
 /**
@@ -24,6 +27,11 @@ trait AnswersQuestions
     #[Locked]
     public int $currentIndex = 0;
 
+    #[Locked]
+    public ?int $finishedAt = null;
+
+    private const REPORTS_PER_HOUR = 20;
+
     /**
      * Questions of this test, in the order in which they are shown.
      *
@@ -35,6 +43,13 @@ trait AnswersQuestions
      * Name under which the progress is kept in the session.
      */
     abstract protected function sessionKey(): string;
+
+    /**
+     * Name and address of this test in the list with the visitor's results.
+     *
+     * @return array{title: string, url: string}
+     */
+    abstract protected function resultLink(): array;
 
     //--- --- Properties ----------------------------------------------------------------------------------------------
 
@@ -74,6 +89,14 @@ trait AnswersQuestions
             'percent'      => (int) round($this->correctCount * 100 / $this->questions->count()),
             'domainScores' => $domainScores,
             'weakest'      => collect($domainScores)->filter(fn (DomainScore $score) => $score->correct < $score->total)->sortBy(fn (DomainScore $score) => $score->percent())->first(),
+            'attempt'      => [
+                'id'      => $this->sessionKey() . '-' . $this->finishedAt,
+                'date'    => $this->finishedAt,
+                'correct' => $this->correctCount,
+                'total'   => $this->questions->count(),
+                'areas'   => collect($domainScores)->mapWithKeys(fn (DomainScore $score) => [$score->domain->value => $score->percent()])->all(),
+                ...$this->resultLink(),
+            ],
         ];
     }
 
@@ -100,5 +123,26 @@ trait AnswersQuestions
         Questions::prepareMissed($missed->shuffle()->all());
 
         return $this->redirectRoute('practice.missed');
+    }
+
+    /**
+     * Save a problem that the visitor found in a question. Returns false when it was not saved.
+     */
+    public function reportQuestion(int $questionID, string $reason, string $details = ''): bool
+    {
+        $question = $this->questions->find($questionID);
+        $reason = ReportReason::tryFrom($reason);
+
+        if (!$question || !$reason) return false;
+
+        return (bool) RateLimiter::attempt(
+            'report-question-' . request()->ip(),
+            self::REPORTS_PER_HOUR,
+            fn () => $question->reports()->create([
+                'reason'  => $reason,
+                'details' => Str::limit(trim($details), 500, '') ?: null,
+            ]),
+            3600,
+        );
     }
 }

@@ -1,4 +1,6 @@
 @php
+    use App\Enums\ExamDomain;
+
     $title = config('site.name') . ' - Free Practice Questions';
     $description = 'Free RBT practice exam for 2026: an 85-question timed mock exam, practice by content area, flashcards and explanations. No account needed.';
     $mockExam = $exams->firstWhere('duration_minutes', '!=', null);
@@ -7,66 +9,131 @@
 
 <x-layout :title="$title" :description="$description" :exams="$exams" livewire bands>
     {{--- --- First screen, with a question ready to answer ---------------------------------------------------------}}
-    <section class="band bg-sun pt-6 pb-14 lg:pt-12 lg:pb-20">
-        <div class="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:items-center">
+    <section class="band bg-brand-subtle pt-9 pb-12 lg:py-20">
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:items-center">
             <div>
-                <h1 class="text-[2.6rem] font-extrabold sm:text-5xl lg:text-6xl">Free RBT practice exam</h1>
+                <h1 class="text-display">Free RBT practice exam</h1>
 
-                <p class="mt-4 text-lg lg:text-xl max-w-prose">
-                    Get ready for the 2026 Registered Behavior Technician® exam. Every answer is explained, and you don't need an account.
+                <p class="mt-5 text-lead max-w-prose">
+                    Get ready for the 2026 Registered Behavior Technician® exam. Every answer is explained, all questions are free and you don't need an account.
                 </p>
 
-                <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     @if($mockExam)
-                        <a href="{{ route('exam.show', $mockExam->slug) }}" class="btn btn-main text-lg">Take the {{ $mockExam->questions_count }}-question mock exam</a>
+                        <a href="{{ route('exam.show', $mockExam->slug) }}" class="btn btn-primary">Take the mock exam <x-heroicon-o-arrow-right aria-hidden="true" /></a>
                     @endif
 
-                    <a href="#areas" class="btn btn-line text-lg">Pick a content area</a>
+                    <a href="#areas" class="btn btn-secondary">Practice by topic</a>
                 </div>
             </div>
 
             @if($exams->sum('questions_count'))
-                {{-- a data sheet on a clipboard --}}
-                <div class="relative mt-14 lg:mt-4">
-                    <div class="absolute inset-0 translate-x-2 translate-y-3 rounded-2xl bg-sun-deep" aria-hidden="true"></div>
-
-                    <section class="relative rounded-2xl bg-white px-4 pt-10 pb-3 sm:px-7 sm:pb-5" aria-labelledby="quick-practice">
-                        <svg class="absolute left-1/2 -top-6 -translate-x-1/2 w-32" viewBox="0 0 128 52" aria-hidden="true">
-                            <path d="M44 24a20 20 0 0 1 40 0z" fill="none" stroke="#1d1842" stroke-width="7"/>
-                            <rect y="22" width="128" height="30" rx="8" fill="#1d1842"/>
-                            <rect x="8" y="28" width="112" height="4" rx="2" fill="#58547a"/>
-                        </svg>
-
-                        <h2 id="quick-practice" class="text-2xl font-bold">Try a question</h2>
-
-                        <livewire:questions />
-                    </section>
-                </div>
+                <section class="card card-raised mt-9 px-4 pb-2 sm:px-7 sm:pt-6 sm:pb-5 lg:mt-0" aria-label="Try a question">
+                    <livewire:questions />
+                </section>
             @endif
         </div>
     </section>
 
+    {{--- --- Results saved in this browser -------------------------------------------------------------------------}}
+    <section class="band pt-12 lg:pt-16" x-data="progress" x-show="results.length" x-cloak aria-labelledby="progress">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h2 id="progress" class="text-title">Your progress</h2>
+
+            <p class="text-small text-ink-muted">Saved only in this browser. <button type="button" class="link" x-on:click="if (confirm('Clear your progress in this browser?')) clear()">Clear</button></p>
+        </div>
+
+        <ul class="mt-5 grid gap-x-14 gap-y-4 md:grid-cols-2">
+            <template x-for="result in results.slice(0, 6)" x-bind:key="result.id">
+                <li>
+                    <div class="flex items-baseline justify-between gap-4">
+                        <a class="font-bold underline-offset-4 hover:underline" x-bind:href="result.url" x-text="result.title"></a>
+
+                        <span class="flex-none"><span class="text-small text-ink-muted" x-text="date(result)"></span> <b class="ml-2" x-text="percent(result) + '%'"></b></span>
+                    </div>
+
+                    <div class="meter mt-1.5" aria-hidden="true"><div x-bind:style="`width: ${percent(result)}%`"></div></div>
+                </li>
+            </template>
+        </ul>
+    </section>
+
+    {{--- --- Content areas -----------------------------------------------------------------------------------------}}
+    <section id="areas" class="band py-14 lg:py-20" x-data="progress">
+        <h2 class="text-title">What is on the RBT exam?</h2>
+
+        <p class="mt-4 text-lead max-w-prose">
+            75 scored questions from six content areas, each with four answers. Start with the area you find hard.
+        </p>
+
+        <div class="exam-bar mt-8" aria-hidden="true">
+            @foreach(ExamDomain::cases() as $domain)
+                <span data-area="{{ $domain->value }}" style="--share: {{ $domain->officialQuestions() }}">
+                    @svg($domain->icon(), 'hidden sm:block w-6 h-6')
+
+                    {{ $domain->officialQuestions() }}
+                </span>
+            @endforeach
+        </div>
+
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach(ExamDomain::cases() as $domain)
+                @php($canPractice = in_array($domain, $practiceDomains, true))
+
+                <li>
+                    <{{ $canPractice ? 'a href=' . route('practice.domain', $domain) : 'div' }} class="card flex h-full flex-col lg:p-6" data-area="{{ $domain->value }}">
+                        <div class="flex items-center gap-4">
+                            <x-area-icon :domain="$domain" />
+
+                            <div>
+                                <h3 class="text-lg font-bold leading-snug">{{ $domain->getLabel() }}</h3>
+
+                                <p class="text-small text-ink-muted"><b>{{ $domain->officialQuestions() }}</b> questions on the exam</p>
+                            </div>
+                        </div>
+
+                        <p class="mt-4 mb-4">{{ $domain->description() }}</p>
+
+                        @if($canPractice)
+                            <p class="mt-auto flex items-center justify-between gap-4 font-bold text-(--area)">
+                                <span class="flex items-center gap-1.5">Practice <x-heroicon-o-arrow-right class="w-5 h-5" aria-hidden="true" /></span>
+
+                                <span x-show="areaScore('{{ $domain->value }}') !== null" x-cloak>Last score <span x-text="areaScore('{{ $domain->value }}')"></span>%</span>
+                            </p>
+                        @endif
+                    </{{ $canPractice ? 'a' : 'div' }}>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     {{--- --- Mock exam ---------------------------------------------------------------------------------------------}}
     @if($mockExam)
-        <section id="tests" class="band on-dark bg-ink text-white py-14 lg:py-20">
-            <div class="lg:grid lg:grid-cols-2 lg:gap-14 lg:items-center">
+        <section id="tests" class="band on-brand bg-brand text-white py-14 lg:py-20">
+            <div class="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:items-center">
                 <div>
-                    <h2 class="text-4xl font-bold lg:text-5xl">{{ $mockExam->questions_count }} questions in {{ $mockExam->duration_minutes }} minutes</h2>
+                    <h2 class="text-title">{{ $mockExam->questions_count }} questions in {{ $mockExam->duration_minutes }} minutes, like the real exam</h2>
 
-                    <p class="mt-5 text-lg text-white/85 max-w-prose">
-                        The mock exam is as long as the official one. Skip questions, mark them for review and change your mind until you submit. Then see your score for each content area and practice only what you missed.
+                    <p class="mt-5 text-lead max-w-prose">
+                        Know how it feels before the day comes. After you submit, you see your score for each content area and practice only what you missed.
                     </p>
 
-                    <a href="{{ route('exam.show', $mockExam->slug) }}" class="btn btn-sun mt-7 text-lg">Start the mock exam</a>
+                    <a href="{{ route('exam.show', $mockExam->slug) }}" class="btn btn-inverse mt-7">Start the mock exam <x-heroicon-o-arrow-right aria-hidden="true" /></a>
                 </div>
 
-                <figure class="mt-12 lg:mt-0">
-                    <x-tally :total="85" :special="10" class="gap-x-3 gap-y-4 sm:gap-x-5 [&_svg]:w-11 sm:[&_svg]:w-14" />
+                <ul class="mt-10 space-y-5 lg:mt-0">
+                    @foreach([
+                        ['heroicon-o-flag', 'Mark questions and check them all on one page before you submit.'],
+                        ['heroicon-o-eye-slash', 'Hide the clock if it makes you nervous.'],
+                        ['heroicon-o-clipboard-document-check', 'Only 75 of the 85 official questions are scored. The other 10 are being tried out, and you won\'t know which ones they are.'],
+                    ] as [$icon, $text])
+                        <li class="flex gap-4 text-lead">
+                            @svg($icon, 'mt-0.5 w-7 h-7 flex-none', ['aria-hidden' => 'true'])
 
-                    <figcaption class="mt-5 text-white/85">
-                        The official exam has 85 questions. 75 are scored. The other <span class="font-bold text-sun">10 in yellow</span> are being tried out and do not count. You won't know which ones they are.
-                    </figcaption>
-                </figure>
+                            {{ $text }}
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </section>
     @endif
@@ -74,15 +141,15 @@
     {{--- --- Other practice tests ----------------------------------------------------------------------------------}}
     @if($otherExams->isNotEmpty())
         <section @if(!$mockExam) id="tests" @endif class="band pt-14 lg:pt-20">
-            <h2 class="text-4xl font-bold">Short practice tests</h2>
+            <h2 class="text-title">Short practice tests</h2>
 
-            <ul class="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($otherExams as $exam)
                     <li>
-                        <a href="{{ route('exam.show', $exam->slug) }}" class="block h-full rounded-2xl bg-sun-light p-5 hover:bg-sun">
-                            <span class="block font-display text-2xl font-bold">{{ $exam->title }}</span>
+                        <a href="{{ route('exam.show', $exam->slug) }}" class="card block h-full">
+                            <span class="block text-lg font-bold">{{ $exam->title }}</span>
 
-                            <span class="block mt-2">{{ $exam->questions_count }} {{ Str::plural('question', $exam->questions_count) }}, {{ $exam->duration_minutes ? $exam->duration_minutes . ' minutes' : 'explained as you go' }}</span>
+                            <span class="block mt-1 text-ink-muted">{{ $exam->questions_count }} {{ Str::plural('question', $exam->questions_count) }}, {{ $exam->duration_minutes ? $exam->duration_minutes . ' minutes' : 'explained as you go' }}</span>
                         </a>
                     </li>
                 @endforeach
@@ -90,111 +157,71 @@
         </section>
     @endif
 
-    {{--- --- Content areas -----------------------------------------------------------------------------------------}}
-    <section id="areas" class="band py-14 lg:py-20">
-        <h2 class="text-4xl font-bold lg:text-5xl">What is on the RBT exam?</h2>
-
-        <p class="mt-5 text-lg max-w-prose">
-            Multiple-choice questions with four answers each, from six content areas. The longer the bar, the more scored questions it has.
-        </p>
-
-        <ul class="mt-8 border-t-2 border-ink">
-            @foreach(App\Enums\ExamDomain::cases() as $domain)
-                <li class="grid gap-x-10 gap-y-3 border-b border-line py-6 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto] md:items-center">
-                    <div>
-                        <h3 class="text-2xl font-bold">{{ $domain->getLabel() }}</h3>
-
-                        <p class="mt-1.5 text-ink-soft">{{ $domain->description() }}</p>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="h-8 rounded-md bg-sun" style="width: {{ $domain->officialQuestions() * 72 / 19 }}%" aria-hidden="true"></div>
-
-                        <span class="whitespace-nowrap"><b class="font-display text-2xl">{{ $domain->officialQuestions() }}</b> questions</span>
-                    </div>
-
-                    @if(in_array($domain, $practiceDomains, true))
-                        <a href="{{ route('practice.domain', $domain) }}" class="btn btn-line justify-self-start md:w-32" aria-label="Practice {{ $domain->getLabel() }}">Practice</a>
-                    @endif
-                </li>
-            @endforeach
-        </ul>
-    </section>
-
     {{--- --- Flashcards --------------------------------------------------------------------------------------------}}
-    <section class="band bg-sun py-14 lg:py-16">
-        <div class="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14 lg:items-center">
+    <section class="band py-14 lg:py-20">
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:items-center">
             <div>
-                <h2 class="text-4xl font-bold">Know the words before you need them</h2>
+                <h2 class="text-title">Know the words before you need them</h2>
 
-                <p class="mt-4 text-lg max-w-prose">Flashcards with the key terms of every content area. Use them on your phone, or print them.</p>
+                <p class="mt-4 text-lead max-w-prose">Flashcards with the key terms of every content area. Use them on your phone, or print them.</p>
 
-                <a href="{{ route('flashcards') }}" class="btn btn-main mt-6 text-lg">Open the flashcards</a>
+                <a href="{{ route('flashcards') }}" class="btn btn-secondary mt-6">Open the flashcards</a>
             </div>
 
-            <div class="mt-10 grid gap-4 sm:grid-cols-3 lg:mt-0">
+            <div class="mt-9 space-y-3 lg:mt-0">
                 @foreach([
-                    'Latency' => 'The time between an instruction and the start of the response.',
-                    'DRO' => 'Reinforcement when the target behavior has not occurred for a set time.',
-                    'Shaping' => 'Reinforcing responses that get closer and closer to the target behavior.',
-                ] as $term => $meaning)
-                    <div class="rounded-xl bg-white p-5 shadow-[0_8px_0_var(--color-sun-deep)]">
-                        <h3 class="border-b-2 border-pen pb-2 text-2xl font-bold">{{ $term }}</h3>
+                    ['Latency', 'The time between an instruction and the start of the response.', ExamDomain::DataCollection],
+                    ['Shaping', 'Reinforcing responses that get closer and closer to the target behavior.', ExamDomain::BehaviorAcquisition],
+                    ['DRO', 'Reinforcement when the target behavior has not occurred for a set time.', ExamDomain::BehaviorReduction],
+                ] as [$term, $meaning, $domain])
+                    <details class="flashcard" data-area="{{ $domain->value }}" @if($loop->first) open @endif>
+                        <summary>{{ $term }} <x-heroicon-o-chevron-down aria-hidden="true" /></summary>
 
-                        <p class="mt-3">{{ $meaning }}</p>
-                    </div>
+                        <p>{{ $meaning }}</p>
+                    </details>
                 @endforeach
             </div>
         </div>
     </section>
 
     {{--- --- FAQ and 2027 changes ----------------------------------------------------------------------------------}}
-    <section id="faq" class="band py-14 lg:py-20 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14 lg:items-start">
-        <div>
-            <h2 class="text-4xl font-bold">RBT exam FAQ</h2>
+    <section id="faq" class="band bg-surface-subtle py-14 lg:py-20">
+        <div class="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16 lg:items-start">
+            <div>
+                <h2 class="text-title">RBT exam FAQ</h2>
 
-            <div class="mt-7 space-y-7 text-lg max-w-prose">
-                <div>
-                    <h3 class="text-xl font-semibold">What score do I need to pass?</h3>
-                    <p class="mt-1.5">The result is pass or fail. The BACB sets the passing score with a panel of experts and does not publish a percentage.</p>
-                </div>
-
-                <div>
-                    <h3 class="text-xl font-semibold">How much does the exam cost?</h3>
-                    <p class="mt-1.5">The BACB application costs $65 and the Pearson VUE exam appointment costs $45.</p>
-                </div>
-
-                <div>
-                    <h3 class="text-xl font-semibold">Who can take the exam?</h3>
-                    <p class="mt-1.5">You must be at least 18, have a high school diploma or equivalent, pass a background check, complete a 40-hour training and pass the Initial Competency Assessment. The BACB must then approve your application.</p>
-                </div>
-
-                <div>
-                    <h3 class="text-xl font-semibold">What happens if I fail?</h3>
-                    <p class="mt-1.5">You can try again after 7 days. You have up to 8 attempts in the 12 months after your application is approved.</p>
-                </div>
-
-                <div>
-                    <h3 class="text-xl font-semibold">Are these the real exam questions?</h3>
-                    <p class="mt-1.5">No. Our questions are unofficial and only help you practice the same topics.</p>
+                <div class="mt-7 space-y-7 max-w-prose">
+                    @foreach([
+                        'What score do I need to pass?' => 'The result is pass or fail. The BACB sets the passing score with a panel of experts and does not publish a percentage.',
+                        'How much does the exam cost?' => 'The BACB application costs $65 and the Pearson VUE exam appointment costs $45.',
+                        'Who can take the exam?' => 'You must be at least 18, have a high school diploma or equivalent, pass a background check, complete a 40-hour training and pass the Initial Competency Assessment. The BACB must then approve your application.',
+                        'What happens if I fail?' => 'You can try again after 7 days. You have up to 8 attempts in the 12 months after your application is approved.',
+                        'Are these the real exam questions?' => 'No. Our questions are unofficial and only help you practice the same topics.',
+                        'What if a question looks wrong?' => 'Select "Report a problem" under the explanation. Your report is saved together with the question, so it can be fixed.',
+                    ] as $question => $answer)
+                        <div>
+                            <h3 class="text-lg font-bold">{{ $question }}</h3>
+                            <p class="mt-1.5">{{ $answer }}</p>
+                        </div>
+                    @endforeach
                 </div>
             </div>
+
+            <aside class="card mt-12 lg:mt-0 lg:p-8">
+                <h2 class="text-heading">What changes in 2027?</h2>
+
+                <p class="mt-2">These rules start on January 1, 2027.</p>
+
+                <ul class="mt-5 space-y-5">
+                    <li><b class="block text-lg text-brand">Every 2 years</b> RBTs renew their certification every two years instead of every year.</li>
+                    <li><b class="block text-lg text-brand">12 units</b> They need 12 professional development units in each two-year cycle. Supervision and ethics requirements still apply.</li>
+                    <li><b class="block text-lg text-brand">Australia</b> Residents of Australia can no longer apply for BACB certification.</li>
+                </ul>
+
+                <p class="mt-6 text-small text-ink-muted">
+                    Exam information checked in December 2026 against the <a href="https://www.bacb.com/wp-content/uploads/2026/10/RBTHandbook_261016-a.pdf" class="link">BACB RBT Handbook</a>. Check the BACB website before you apply.
+                </p>
+            </aside>
         </div>
-
-        <aside class="mt-12 rounded-2xl bg-ink p-6 text-white on-dark lg:mt-0 lg:p-8">
-            <h2 class="text-3xl font-bold">What changes in 2027?</h2>
-
-            <p class="mt-4 text-white/85">These rules start on January 1, 2027.</p>
-
-            <ul class="mt-5 space-y-5">
-                <li><b class="block font-display text-2xl text-sun">Every 2 years</b> RBTs renew their certification every two years instead of every year.</li>
-                <li><b class="block font-display text-2xl text-sun">12 units</b> They need 12 professional development units in each two-year cycle. Supervision and ethics requirements still apply.</li>
-                <li><b class="block font-display text-2xl text-sun">Australia</b> Residents of Australia can no longer apply for BACB certification.</li>
-            </ul>
-
-            <p class="mt-6 text-sm text-white/85">
-                Exam information checked in December 2026 against the <a href="https://www.bacb.com/wp-content/uploads/2026/10/RBTHandbook_261016-a.pdf" class="underline">BACB RBT Handbook</a>. Check the BACB website before you apply.
-            </p>
-        </aside>
     </section>
 </x-layout>

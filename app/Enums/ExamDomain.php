@@ -54,4 +54,16 @@ enum ExamDomain: string implements HasLabel
             self::Ethics => 'Competence, supervision, confidentiality, multiple relationships, gifts and cultural humility.',
         };
     }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::DataCollection => 'heroicon-o-chart-bar',
+            self::BehaviorAssessment => 'heroicon-o-magnifying-glass',
+            self::BehaviorAcquisition => 'heroicon-o-academic-cap',
+            self::BehaviorReduction => 'heroicon-o-arrow-trending-down',
+            self::DocumentationReporting => 'heroicon-o-document-text',
+            self::Ethics => 'heroicon-o-scale',
+        };
+    }
 }

@@ -32,10 +32,7 @@ class Questions extends Component
     #[Locked]
     public array $questionIDs = [];
 
-    #[Locked]
-    public bool $finished = false;
-
-    private const STATE = ['questionIDs', 'answers', 'currentIndex', 'finished'];
+    private const STATE = ['questionIDs', 'answers', 'currentIndex', 'finishedAt'];
 
     /**
      * Continue the test from this browser session, so a page refresh does not lose it.
@@ -54,7 +51,7 @@ class Questions extends Component
 
     public function render()
     {
-        $view = $this->finished && $this->questions->isNotEmpty() ? $this->results() : [];
+        $view = $this->finishedAt && $this->questions->isNotEmpty() ? $this->results() : [];
 
         return view('livewire.questions', $view);
     }
@@ -84,6 +81,16 @@ class Questions extends Component
         };
     }
 
+    protected function resultLink(): array
+    {
+        return match (true) {
+            $this->exam !== null   => ['title' => $this->exam->title, 'url' => route('exam.show', $this->exam->slug)],
+            $this->domain !== null => ['title' => $this->domain->getLabel(), 'url' => route('practice.domain', $this->domain)],
+            $this->missed          => ['title' => 'Missed questions', 'url' => route('practice.missed')],
+            default                => ['title' => 'Quick practice', 'url' => route('home')],
+        };
+    }
+
     /**
      * Set the questions for the next "missed questions" practice.
      */
@@ -110,7 +117,7 @@ class Questions extends Component
 
     public function startOver(): void
     {
-        $this->reset('answers', 'currentIndex', 'finished');
+        $this->reset('answers', 'currentIndex', 'finishedAt');
 
         $this->questionIDs = $this->newQuestionIDs();
 
@@ -131,7 +138,7 @@ class Questions extends Component
 
     public function finish(): void
     {
-        $this->finished = true;
+        $this->finishedAt = now()->timestamp;
 
         $this->dispatch('question-changed');
     }

@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\ExamDomain;
+use App\Enums\ReportReason;
+use App\Filament\Resources\QuestionReportResource\Pages\ListQuestionReports;
 use App\Livewire\MockExam;
 use App\Livewire\Questions;
 use App\Models\Exam;
 use App\Models\Question;
+use App\Models\QuestionReport;
+use App\Models\User;
 use Database\Seeders\MockExamSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -83,6 +87,8 @@ class PracticeTest extends TestCase
 
     public function test_mock_exam_continues_after_a_refresh(): void
     {
+        $this->freezeSecond();
+
         $first = $this->exam->questions[0];
 
         Livewire::test(MockExam::class, ['exam' => $this->exam])
@@ -96,6 +102,25 @@ class PracticeTest extends TestCase
             ->assertSet('flagged', [$first->id]);
 
         $this->assertSame(80 * 60, $exam->instance()->getSecondsLeftProperty());
+    }
+
+    public function test_mock_exam_is_reviewed_before_it_is_submitted(): void
+    {
+        [$first, $second] = $this->exam->questions;
+
+        Livewire::test(MockExam::class, ['exam' => $this->exam])
+            ->call('start')
+            ->call('selectAnswer', $this->answerID($first, true))
+            ->call('toggleFlag')
+            ->call('review')
+            ->assertSee('Review before you submit')
+            ->assertSee('Unanswered 84')
+            ->assertSee('Marked 1')
+            ->assertSee('84 questions without an answer')
+            ->assertDontSee($first->explanation_correct)
+            ->call('showQuestion', 1)
+            ->assertDontSee('Review before you submit')
+            ->assertSee($second->title);
     }
 
     public function test_mock_exam_ends_when_the_time_is_up(): void
@@ -167,6 +192,50 @@ class PracticeTest extends TestCase
             ->assertSet('answers', [])
             ->call('startOver')
             ->assertCount('questionIDs', 2);
+    }
+
+    public function test_problems_with_a_question_can_be_reported(): void
+    {
+        $question = $this->exam->questions->firstWhere('domain', ExamDomain::Ethics);
+        $other = $this->exam->questions->firstWhere('domain', ExamDomain::DataCollection);
+
+        $test = Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics])
+            ->call('selectAnswer', $this->answerID($question, true))
+            ->assertSee('Report a problem')
+            ->call('reportQuestion', $question->id, 'unclear', ' Typo in answer B. ')
+            ->assertReturned(true)
+            ->call('reportQuestion', $question->id, 'unknown')
+            ->assertReturned(false)
+            ->call('reportQuestion', $other->id, 'unclear')
+            ->assertReturned(false);
+
+        $report = QuestionReport::query()->sole();
+
+        $this->assertTrue($report->question->is($question));
+        $this->assertSame(ReportReason::Unclear, $report->reason);
+        $this->assertSame('Typo in answer B.', $report->details);
+
+        //one visitor cannot flood the list
+        for ($i = 0; $i < 30; $i++) $test->call('reportQuestion', $question->id, 'other');
+
+        $test->assertReturned(false);
+        $this->assertSame(20, QuestionReport::query()->count());
+    }
+
+    public function test_reports_are_listed_in_the_admin_panel(): void
+    {
+        $question = $this->exam->questions[0];
+        $report = $question->reports()->create(['reason' => ReportReason::WrongAnswer, 'details' => 'Should be B.']);
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ListQuestionReports::class)
+            ->assertCanSeeTableRecords([$report])
+            ->assertSee('Should be B.')
+            ->callTableAction('delete', $report);
+
+        $this->assertModelMissing($report);
+        $this->assertModelExists($question);
     }
 
     public function test_home_starts_with_ten_random_questions(): void

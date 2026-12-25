@@ -4,32 +4,44 @@
 @endphp
 
 <x-layout :title="$title" :description="$description" :exams="$exams">
-    <h1 class="text-4xl font-extrabold md:text-5xl">RBT Flashcards</h1>
+    <h1 class="text-title">RBT Flashcards</h1>
 
-    <p class="text-lg max-w-prose mt-4 print:hidden">
+    <p class="text-lead max-w-prose mt-4 print:hidden">
         {{ collect($flashcards)->sum(fn ($cards) => count($cards)) }} key terms for the RBT exam. Say the meaning out loud, then select the card to check it.
     </p>
 
-    <button type="button" id="print-cards" class="btn btn-main mt-6 print:hidden">
-        Print or save as PDF
+    <button type="button" id="print-cards" class="btn btn-secondary mt-6 print:hidden">
+        <x-heroicon-o-printer aria-hidden="true" /> Print or save as PDF
     </button>
 
-    @foreach($flashcards as $domain => $cards)
-        <h2 class="mt-12 text-3xl font-bold print:mt-6">{{ App\Enums\ExamDomain::from($domain)->getLabel() }}</h2>
+    <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2 print:hidden" aria-label="Content areas">
+        @foreach(array_keys($flashcards) as $value)
+            @php($domain = App\Enums\ExamDomain::from($value))
 
-        <div class="mt-4 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3 print:grid-cols-2">
-            @foreach($cards as $term => $meaning)
-                <details class="flashcard group rounded-xl border-2 border-ink p-4 break-inside-avoid open:bg-sun-light print:bg-white">
-                    <summary class="flex list-none [&::-webkit-details-marker]:hidden items-center justify-between gap-3 cursor-pointer font-display text-xl font-bold">
-                        {{ $term }}
+            <a href="#{{ $value }}" class="flex items-center gap-2.5 py-1 font-semibold underline-offset-4 hover:underline"><x-area-icon :domain="$domain" small /> {{ $domain->getLabel() }}</a>
+        @endforeach
+    </nav>
 
-                        <span class="flex-none text-pen text-base font-sans group-open:hidden" aria-hidden="true">Show</span>
-                    </summary>
+    @foreach($flashcards as $value => $cards)
+        @php($domain = App\Enums\ExamDomain::from($value))
 
-                    <p class="mt-2 border-t-2 border-pen pt-2">{{ $meaning }}</p>
-                </details>
-            @endforeach
-        </div>
+        <section id="{{ $value }}" class="scroll-mt-4 pt-12 print:pt-6" data-area="{{ $value }}">
+            <div class="flex items-center gap-3.5">
+                <x-area-icon :domain="$domain" class="print:hidden" />
+
+                <h2 class="text-heading">{{ $domain->getLabel() }}</h2>
+            </div>
+
+            <div class="mt-5 grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3 print:grid-cols-2">
+                @foreach($cards as $term => $meaning)
+                    <details class="flashcard break-inside-avoid">
+                        <summary>{{ $term }} <x-heroicon-o-chevron-down class="print:hidden" aria-hidden="true" /></summary>
+
+                        <p>{{ $meaning }}</p>
+                    </details>
+                @endforeach
+            </div>
+        </section>
     @endforeach
 
     <script>

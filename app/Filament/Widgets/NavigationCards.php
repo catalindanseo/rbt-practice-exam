@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\ExamResource;
+use App\Filament\Resources\QuestionReportResource;
 use App\Filament\Resources\QuestionResource;
 use Filament\Resources\Resource;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
@@ -15,6 +16,7 @@ class NavigationCards extends BaseWidget
         $resources = [
             ExamResource::class,
             QuestionResource::class,
+            QuestionReportResource::class,
         ];
 
         return array_map(function ($resource) {

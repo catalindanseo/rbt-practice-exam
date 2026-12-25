@@ -24,6 +24,20 @@ class DomainScore
     }
 
     /**
+     * How well this area is known. This is our own guide, the BACB has no score for an area.
+     *
+     * @return array{string, string} name used in the styles and text for the visitor
+     */
+    public function level(): array
+    {
+        return match (true) {
+            $this->percent() >= 80 => ['strong', 'Strong'],
+            $this->percent() >= 60 => ['close', 'Almost there'],
+            default                => ['practice', 'Practice more'],
+        };
+    }
+
+    /**
      * Group the questions by content area. Questions without a content area are left out.
      *
      * @param Collection<int, Question> $questions

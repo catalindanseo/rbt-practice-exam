@@ -13,7 +13,9 @@ use Livewire\Component;
  */
 class MockExam extends Component
 {
-    use AnswersQuestions;
+    use AnswersQuestions {
+        showQuestion as private openQuestion;
+    }
 
     #[Locked]
     public Exam $exam;
@@ -22,12 +24,12 @@ class MockExam extends Component
     public ?int $startedAt = null;
 
     #[Locked]
-    public ?int $finishedAt = null;
-
-    #[Locked]
     public array $flagged = []; //question IDs marked for review
 
-    private const STATE = ['startedAt', 'finishedAt', 'answers', 'flagged', 'currentIndex'];
+    #[Locked]
+    public bool $reviewing = false; //the list with all the questions, before the exam is submitted
+
+    private const STATE = ['startedAt', 'finishedAt', 'answers', 'flagged', 'reviewing', 'currentIndex'];
 
     /**
      * Continue the attempt from this browser session, so a page refresh does not lose it.
@@ -83,6 +85,11 @@ class MockExam extends Component
         return 'mock-exam-' . $this->exam->id;
     }
 
+    protected function resultLink(): array
+    {
+        return ['title' => $this->exam->title, 'url' => route('exam.show', $this->exam->slug)];
+    }
+
     //--- --- Actions -------------------------------------------------------------------------------------------------
 
     public function start(): void
@@ -99,6 +106,20 @@ class MockExam extends Component
         if (!$this->isRunning() || !$this->currentQuestion->answers->contains('id', $answerID)) return;
 
         $this->answers[$this->currentQuestion->id] = $answerID;
+    }
+
+    public function showQuestion(int $index): void
+    {
+        $this->reviewing = false;
+
+        $this->openQuestion($index);
+    }
+
+    public function review(): void
+    {
+        $this->reviewing = true;
+
+        $this->dispatch('question-changed');
     }
 
     public function toggleFlag(): void
