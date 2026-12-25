@@ -1,7 +1,15 @@
-<nav class="bg-white text-center px-5 py-6 md:px-16">
-    <div class="max-w-screen-2xl mx-auto flex items-center justify-center space-x-3 md:space-x-6">
+<header class="border-b border-gray-200 print:hidden">
+    <div class="relative max-w-6xl mx-auto flex items-center justify-between px-4 h-14 md:px-8 md:h-16">
+        @php($links = [
+            [route('home') . '#tests', 'Practice tests'],
+            [route('home') . '#areas', 'Content areas'],
+            [route('flashcards'), 'Flashcards'],
+            [route('home') . '#faq', 'Exam FAQ'],
+        ])
+
         {{--- --- Logo ----------------------------------------------------------------------------------------------}}
-        <svg class="w-20 h-20" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl">
+            <svg class="w-9 h-9" aria-hidden="true" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M460.051 269.773C460.051 269.069 460.287 268.131 460.52 267.194L504.176 124.019C506.759 115.803 517.32 111.812 528.116 111.812C538.913 111.812 549.476 115.802 552.057 124.019L595.948 267.194C596.184 268.134 596.416 269.069 596.416 269.773C596.416 278.459 583.04 284.797 572.945 284.797C567.076 284.797 562.384 282.919 560.974 277.991L552.994 248.652H503.468L495.488 277.991C494.079 282.919 489.387 284.797 483.518 284.797C473.427 284.795 460.051 278.458 460.051 269.773ZM545.251 220.481L528.116 157.58L510.982 220.481H545.251Z" fill="#24799E"/>
             <path d="M601.786 155.759V139.098H585.127C580.316 139.098 577.055 134.804 577.055 128.279C577.055 122.096 580.319 117.288 585.127 117.288H601.786V100.801C601.786 96.6789 606.594 92.5586 612.777 92.5586C619.303 92.5586 623.597 96.6789 623.597 100.801V117.288H640.084C644.206 117.288 648.33 122.096 648.33 128.279C648.33 134.804 644.208 139.098 640.084 139.098H623.597V155.759C623.597 160.566 619.303 163.829 612.777 163.829C606.594 163.83 601.786 160.568 601.786 155.759Z" fill="#24799E"/>
             <path d="M651.133 800H148.866C103.32 800 66.2656 762.945 66.2656 717.398V181.439C66.2656 156.567 75.9453 133.192 93.5281 115.616L181.878 27.2609C196.109 13.0297 214.908 3.67812 234.814 0.925C238.994 0.309375 243.33 0 247.703 0H651.131C696.677 0 733.731 37.0547 733.731 82.6016V508.567C733.731 521.32 723.389 531.663 710.636 531.663C697.883 531.663 687.541 521.32 687.541 508.567V82.6016C687.541 62.5266 671.209 46.1906 651.133 46.1906H247.703C245.539 46.1906 243.437 46.3391 241.456 46.6344C241.369 46.6484 241.283 46.6594 241.197 46.6719C231.18 48.0453 221.711 52.75 214.542 59.9219L126.189 148.278C117.334 157.131 112.459 168.908 112.459 181.438V717.398C112.459 737.473 128.791 753.809 148.867 753.809H651.134C671.209 753.809 687.542 737.477 687.542 717.398V641.353C687.542 628.6 697.884 618.258 710.638 618.258C723.391 618.258 733.733 628.6 733.733 641.353V717.398C733.73 762.945 696.675 800 651.133 800Z" fill="#24799E"/>
@@ -12,17 +20,32 @@
             <path d="M580.141 666.784H238.06C225.307 666.784 214.965 656.442 214.965 643.689C214.965 630.936 225.307 620.594 238.06 620.594H580.141C592.895 620.594 603.237 630.936 603.237 643.689C603.237 656.442 592.898 666.784 580.141 666.784Z" fill="#24799E"/>
         </svg>
 
-        {{--- --- Title and description -----------------------------------------------------------------------------}}
-        <div class="space-y-1.5">
-            <h2 class="font-bold text-2xl md:text-3xl">
-                <span class="text-blue-500">RBT</span>PracticeExam
-            </h2>
+            <span><span class="text-blue-600">RBT</span>PracticeExam</span>
+        </a>
 
-            <hr class="text-gray-300">
+        {{--- --- Desktop menu --------------------------------------------------------------------------------------}}
+        <nav class="hidden md:flex gap-6" aria-label="Main">
+            @foreach($links as [$url, $label])
+                <a href="{{ $url }}" class="py-2 text-gray-700 hover:text-blue-700">{{ $label }}</a>
+            @endforeach
+        </nav>
 
-            <h3 class="font-medium text-gray-700 text-sm md:text-base">
-                Free Practice Questions for the Registered Behavior Technician Exam
-            </h3>
-        </div>
+        {{--- --- Mobile menu ---------------------------------------------------------------------------------------}}
+        <details id="mobile-menu" class="md:hidden">
+            <summary class="list-none cursor-pointer px-3 py-2.5 font-medium">Menu</summary>
+
+            <nav class="absolute inset-x-0 top-full z-20 bg-white border-b border-gray-200 shadow-lg px-4 py-2" aria-label="Main">
+                @foreach($links as [$url, $label])
+                    <a href="{{ $url }}" class="block py-3 text-lg text-gray-800">{{ $label }}</a>
+                @endforeach
+            </nav>
+        </details>
     </div>
-</nav>
+</header>
+
+<script>
+    //close the mobile menu after a link to a section of the same page
+    document.getElementById('mobile-menu').addEventListener('click', event => {
+        if (event.target.closest('a')) event.currentTarget.open = false;
+    });
+</script>

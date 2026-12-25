@@ -20,6 +20,18 @@ class PracticeController extends Controller
     }
 
     /**
+     * Practice the questions missed in the last test. They are kept in the session.
+     */
+    public function missed()
+    {
+        if (!session()->has('practice-missed')) return redirect()->route('home');
+
+        $exams = Exam::query()->get();
+
+        return view('practice.missed', compact('exams'));
+    }
+
+    /**
      * Display the flashcards.
      */
     public function flashcards()

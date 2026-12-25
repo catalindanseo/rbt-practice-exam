@@ -29,6 +29,7 @@ Route::get('/privacy-policy', [ApplicationController::class, 'privacy'])->name('
 Route::get('/quizzes/{slug}', [ExamController::class, 'show'])->name('exam.show');
 
 //--- --- Practice ----------------------------------------------------------------------------------------------------
+Route::get('/practice/missed', [PracticeController::class, 'missed'])->name('practice.missed');
 Route::get('/practice/{domain}', [PracticeController::class, 'domain'])->name('practice.domain');
 Route::get('/flashcards', [PracticeController::class, 'flashcards'])->name('flashcards');
 

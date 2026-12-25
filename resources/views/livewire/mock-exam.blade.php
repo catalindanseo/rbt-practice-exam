@@ -1,161 +1,125 @@
-<div class="mt-8">
-    @php($total = $exam->questions->count())
+@php($total = $this->questions->count())
 
+<div class="mt-4 scroll-mt-4" @if($startedAt && !$finishedAt) x-on:keydown.window="press($event)" @endif @include('livewire.partials.controls')>
     @if(!$startedAt)
         {{--- --- Start ---------------------------------------------------------------------------------------------}}
-        <ul class="list-disc pl-6 space-y-2 text-lg text-gray-700">
-            <li>{{ $total }} multiple-choice questions, {{ $exam->duration_minutes }} minutes.</li>
-            <li>You can skip questions, mark them for review and change your answers until you submit.</li>
-            <li>The correct answers and explanations are shown at the end.</li>
-            <li>If you refresh the page, you can continue where you left off. The timer keeps running.</li>
-        </ul>
+        <p class="text-lg text-gray-700">{{ $exam->description }}</p>
 
-        <button type="button" wire:click="start" class="mt-8 bg-blue-600 rounded-full px-6 py-2.5 text-white text-lg cursor-pointer">
+        <dl class="mt-6 grid grid-cols-2 gap-3 max-w-md text-center">
+            <div class="rounded-xl bg-blue-50 p-4">
+                <dd class="text-3xl font-bold text-blue-700">{{ $total }}</dd>
+                <dt>questions</dt>
+            </div>
+
+            <div class="rounded-xl bg-blue-50 p-4">
+                <dd class="text-3xl font-bold text-blue-700">{{ $exam->duration_minutes }}</dd>
+                <dt>minutes</dt>
+            </div>
+        </dl>
+
+        <button type="button" wire:click="start" class="mt-6 w-full sm:w-auto bg-blue-600 hover:bg-blue-700 rounded-full px-10 py-3.5 text-white text-lg font-medium cursor-pointer">
             Start the exam
         </button>
+
+        <ul class="mt-6 list-disc pl-5 space-y-2 text-gray-700">
+            <li>No account needed.</li>
+            <li>Skip questions, mark them for review and change your answers until you submit.</li>
+            <li>If you close or refresh the page, you can continue where you left off in the same browser. The timer keeps running.</li>
+        </ul>
     @elseif($finishedAt)
-        {{--- --- Results -------------------------------------------------------------------------------------------}}
-        @php($percent = (int) round($this->correctCount * 100 / $total))
         @php($minutes = (int) ceil(($finishedAt - $startedAt) / 60))
 
-        <h2 class="text-2xl font-medium text-gray-900">Results</h2>
-
-        <div class="mt-4 bg-blue-200 rounded-md py-3 px-8 max-w-max font-medium text-gray-900 text-lg">
-            {{ $this->correctCount }} of {{ $total }} correct ({{ $percent }}%)
-        </div>
-
-        <p class="mt-4 text-gray-700 md:max-w-2/3">
-            You answered {{ $this->answeredCount }} of {{ $total }} questions in {{ $minutes }} {{ Str::plural('minute', $minutes) }}. The BACB does not publish a passing percentage, so this score does not predict a pass. Use it to find the areas you should study more.
-        </p>
-
-        @include('livewire.partials.domain-scores')
-
-        <button type="button" wire:click="start" class="mt-8 bg-blue-600 rounded-full px-6 py-2.5 text-white cursor-pointer">
-            Take the exam again
-        </button>
-
-        <h3 class="mt-10 text-xl font-medium text-gray-900">Review your answers</h3>
-
-        <div class="mt-4 space-y-3 md:max-w-2/3">
-            @foreach($exam->questions as $index => $question)
-                @php($correct = $this->isCorrect($question))
-                @php($selected = $question->answers->firstWhere('id', $answers[$question->id] ?? null))
-
-                <details class="border border-gray-300 rounded-md p-4" wire:key="review-{{ $question->id }}">
-                    <summary class="cursor-pointer text-gray-900">
-                        <span class="font-medium {{ $correct ? 'text-green-700' : 'text-red-700' }}">{{ $correct ? 'Correct' : ($selected ? 'Incorrect' : 'Not answered') }}</span>
-                        · {{ $index + 1 }}. {{ $question->title }}
-                    </summary>
-
-                    <div class="mt-3 space-y-2 text-gray-800">
-                        @if($selected && !$correct)
-                            <p><b>Your answer:</b> {{ $selected->title }}</p>
-                        @endif
-
-                        <p><b>Correct answer:</b> {{ $question->answers->firstWhere('is_correct', true)?->title }}</p>
-
-                        <p>{{ $question->explanation_correct }}</p>
-                    </div>
-                </details>
-            @endforeach
-        </div>
+        @include('livewire.partials.results', [
+            'summary' => 'You answered ' . $this->answeredCount . ' of ' . $total . ' questions in ' . $minutes . ' ' . Str::plural('minute', $minutes) . '. The BACB does not publish a passing percentage, so this score does not predict a pass.',
+            'restart' => 'start',
+            'restartLabel' => 'Take the exam again',
+        ])
     @else
-        {{--- --- Questions -----------------------------------------------------------------------------------------}}
-        <div class="sticky top-0 z-10 bg-white border-b border-gray-300 py-3 flex items-center justify-between gap-4">
-            <div class="text-gray-800">{{ $this->answeredCount }} of {{ $total }} answered</div>
+        @php($current = $this->currentQuestion)
+        @php($isFlagged = in_array($current->id, $flagged))
+        @php($unanswered = $total - $this->answeredCount)
 
-            <div class="font-medium text-lg text-gray-900 tabular-nums"
-                 role="timer"
-                 wire:ignore
-                 x-data="{
-                     end: Date.now() + {{ $this->secondsLeft }} * 1000,
-                     left: {{ $this->secondsLeft }},
-                     tick() {
-                         this.left = Math.max(0, Math.ceil((this.end - Date.now()) / 1000));
+        {{--- --- Progress and timer --------------------------------------------------------------------------------}}
+        <div class="sticky top-0 z-10 bg-white pt-2 pb-3">
+            <div class="flex items-center justify-between gap-4">
+                <span class="text-gray-700">Question {{ $currentIndex + 1 }} of {{ $total }}</span>
 
-                         if (this.left === 0) {
-                             clearInterval(this.interval);
-                             $wire.finish();
-                         }
-                     },
-                     init() { this.interval = setInterval(() => this.tick(), 1000) },
-                     destroy() { clearInterval(this.interval) },
-                 }"
-                 x-text="'Time left: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')"
-            ></div>
-        </div>
+                <span class="font-medium text-lg tabular-nums rounded-full px-3 py-0.5"
+                      role="timer"
+                      wire:ignore
+                      x-data="{
+                          end: Date.now() + {{ $this->secondsLeft }} * 1000,
+                          left: {{ $this->secondsLeft }},
+                          tick() {
+                              this.left = Math.max(0, Math.ceil((this.end - Date.now()) / 1000));
 
-        <div class="mt-6 text-gray-800">Question <b>{{ $currentIndex + 1 }}</b> of <b>{{ $total }}</b></div>
-
-        <fieldset class="mt-3" wire:key="question-{{ $this->currentQuestion->id }}">
-            <legend class="text-lg font-medium text-gray-900">{{ $this->currentQuestion->title }}</legend>
-
-            <div class="mt-5 space-y-2 md:max-w-2/3">
-                @foreach($this->currentQuestion->answers as $answer)
-                    @php($isSelected = ($answers[$this->currentQuestion->id] ?? null) === $answer->id)
-
-                    <label wire:key="answer-{{ $answer->id }}"
-                           class="border flex items-center space-x-3 p-4 rounded-md cursor-pointer {{ $isSelected ? 'border-blue-500 bg-blue-100' : 'border-gray-100 bg-gray-100 hover:bg-blue-50' }}"
-                    >
-                        <input type="radio"
-                               name="question-{{ $this->currentQuestion->id }}"
-                               wire:click="selectAnswer({{ $answer->id }})"
-                               @checked($isSelected)
-                        >
-
-                        <span>{{ $answer->title }}</span>
-                    </label>
-                @endforeach
+                              if (this.left === 0) {
+                                  clearInterval(this.interval);
+                                  $wire.finish();
+                              }
+                          },
+                          init() { this.interval = setInterval(() => this.tick(), 1000) },
+                          destroy() { clearInterval(this.interval) },
+                      }"
+                      x-bind:class="left <= 300 ? 'bg-red-100 text-red-800' : 'bg-gray-100'"
+                      x-text="Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left'"
+                ></span>
             </div>
-        </fieldset>
 
-        @php($isFlagged = in_array($this->currentQuestion->id, $flagged))
-
-        <div class="mt-5 flex flex-wrap items-center gap-3 md:max-w-2/3">
-            <button type="button" wire:click="showQuestion({{ $currentIndex - 1 }})" @disabled($currentIndex === 0) class="border border-gray-400 rounded-full px-5 py-2 cursor-pointer disabled:opacity-40 disabled:cursor-default">
-                Previous
-            </button>
-
-            <button type="button" wire:click="toggleFlag" aria-pressed="{{ $isFlagged ? 'true' : 'false' }}" class="border border-gray-400 rounded-full px-5 py-2 cursor-pointer {{ $isFlagged ? 'bg-yellow-200' : '' }}">
-                {{ $isFlagged ? 'Marked for review' : 'Mark for review' }}
-            </button>
-
-            @if($currentIndex < $total - 1)
-                <button type="button" wire:click="showQuestion({{ $currentIndex + 1 }})" class="bg-blue-600 text-white rounded-full px-6 py-2 cursor-pointer">
-                    Next
-                </button>
-            @endif
+            <div class="mt-2 h-2 bg-gray-200 rounded-full" aria-hidden="true">
+                <div class="h-2 bg-blue-600 rounded-full transition-all" style="width: {{ $this->answeredCount * 100 / $total }}%"></div>
+            </div>
         </div>
 
-        <h2 class="mt-10 font-medium text-gray-900">All questions</h2>
+        <div class="mt-3 lg:flex lg:gap-12">
+            <div class="flex-1 min-w-0">
+                @include('livewire.partials.answers', ['revealed' => false])
 
-        <div class="mt-3 flex flex-wrap gap-2 lg:max-w-2/3">
-            @foreach($exam->questions as $index => $question)
-                <button type="button"
-                        wire:key="nav-{{ $question->id }}"
-                        wire:click="showQuestion({{ $index }})"
-                        aria-label="Question {{ $index + 1 }}{{ isset($answers[$question->id]) ? ', answered' : '' }}{{ in_array($question->id, $flagged) ? ', marked for review' : '' }}"
-                        class="border rounded-md py-2 w-9 text-center text-sm cursor-pointer {{ in_array($question->id, $flagged) ? 'bg-yellow-200' : (isset($answers[$question->id]) ? 'bg-blue-100' : 'bg-white') }} {{ $currentIndex === $index ? 'border-blue-600 ring-2 ring-blue-400' : 'border-gray-300' }}"
-                >
-                    {{ $index + 1 }}
-                </button>
-            @endforeach
-        </div>
+                {{--- --- Buttons, always within thumb reach on phones ------------------------------------------}}
+                <div class="sticky bottom-0 mt-4 flex items-center justify-between gap-2 bg-white py-3">
+                    <button type="button" data-previous wire:click="showQuestion({{ $currentIndex - 1 }})" @disabled($currentIndex === 0) class="border border-gray-400 rounded-full px-4 py-3 cursor-pointer disabled:opacity-40 disabled:cursor-default">
+                        Previous
+                    </button>
 
-        <p class="mt-3 text-sm text-gray-700">Blue: answered. Yellow: marked for review.</p>
+                    <button type="button" wire:click="toggleFlag" aria-pressed="{{ $isFlagged ? 'true' : 'false' }}" class="rounded-full px-4 py-3 border cursor-pointer {{ $isFlagged ? 'border-yellow-500 bg-yellow-100' : 'border-gray-400' }}">
+                        {{ $isFlagged ? 'Marked' : 'Mark' }}<span class="sr-only sm:not-sr-only"> for review</span>
+                    </button>
 
-        {{--- --- Submit, with a confirmation -------------------------------------------------------------------}}
-        <div class="mt-8" x-data="{ confirming: false }">
-            <button type="button" x-show="!confirming" x-on:click="confirming = true" class="bg-gray-900 text-white rounded-full px-6 py-2.5 cursor-pointer">
-                Submit the exam
-            </button>
+                    <button type="button" data-next wire:click="showQuestion({{ $currentIndex + 1 }})" @disabled($currentIndex >= $total - 1) class="bg-blue-600 text-white rounded-full px-7 py-3 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-default">
+                        Next
+                    </button>
+                </div>
 
-            <div x-show="confirming" x-cloak class="flex flex-wrap items-center gap-3">
-                <span class="text-gray-900">{{ $total - $this->answeredCount }} questions have no answer. Submit now?</span>
+                <p class="hidden lg:block text-sm text-gray-600">Keyboard: A to D to answer, left and right arrows to move.</p>
+            </div>
 
-                <button type="button" wire:click="finish" class="bg-gray-900 text-white rounded-full px-5 py-2 cursor-pointer">Yes, submit</button>
+            @php($states = $this->questions->mapWithKeys(fn ($question) => [
+                $question->id => match (true) {
+                    in_array($question->id, $flagged) => ['border-yellow-500 bg-yellow-100', isset($answers[$question->id]) ? 'answered, marked for review' : 'not answered, marked for review'],
+                    isset($answers[$question->id]) => ['border-blue-600 bg-blue-600 text-white', 'answered'],
+                    default => null,
+                },
+            ])->filter()->all())
 
-                <button type="button" x-on:click="confirming = false" class="border border-gray-400 rounded-full px-5 py-2 cursor-pointer">Keep working</button>
+            <div class="mt-4 lg:mt-0">
+                @include('livewire.partials.question-list', ['states' => $states, 'legend' => 'Blue: answered. Yellow: marked for review.'])
+
+                {{--- --- Submit, with a confirmation ---------------------------------------------------------------}}
+                <div class="mt-5 lg:w-72" x-data="{ confirming: false }">
+                    <button type="button" x-show="!confirming" x-on:click="confirming = true" class="w-full bg-gray-900 text-white rounded-full px-6 py-3 cursor-pointer">
+                        Submit the exam
+                    </button>
+
+                    <div x-show="confirming" x-cloak class="rounded-xl bg-gray-100 p-4">
+                        <p>{{ $unanswered ? $unanswered . ' ' . Str::plural('question', $unanswered) . ' without an answer. Submit now?' : 'You answered every question. Submit now?' }}</p>
+
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button type="button" wire:click="finish" class="bg-gray-900 text-white rounded-full px-5 py-2.5 cursor-pointer">Yes, submit</button>
+
+                            <button type="button" x-on:click="confirming = false" class="border border-gray-400 rounded-full px-5 py-2.5 cursor-pointer">Keep working</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     @endif

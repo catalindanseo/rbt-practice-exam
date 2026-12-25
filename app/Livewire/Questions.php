@@ -3,156 +3,136 @@
 namespace App\Livewire;
 
 use App\Enums\ExamDomain;
+use App\Livewire\Concerns\AnswersQuestions;
 use App\Models\Exam;
 use App\Models\Question;
-use App\Support\DomainScore;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
+/**
+ * Practice test: every answer is checked and explained right away.
+ */
 class Questions extends Component
 {
+    use AnswersQuestions;
+
+    public const QUICK_QUESTIONS = 10;
+
+    //what is practiced: an exam, a content area, the missed questions or, by default, a few random questions
     #[Locked]
     public ?Exam $exam = null;
 
     #[Locked]
-    public ?ExamDomain $domain = null; //practice one content area instead of an exam
+    public ?ExamDomain $domain = null;
 
-    public array $answers = [];
-    public int $currentIndex = 0;
-    public ?int $selectedAnswer = null; //selected answer ID
+    #[Locked]
+    public bool $missed = false;
 
+    #[Locked]
+    public array $questionIDs = [];
+
+    #[Locked]
     public bool $finished = false;
+
+    private const STATE = ['questionIDs', 'answers', 'currentIndex', 'finished'];
+
+    /**
+     * Continue the test from this browser session, so a page refresh does not lose it.
+     */
+    public function mount(): void
+    {
+        $this->fill(session($this->sessionKey(), []));
+
+        if ($this->questions->isEmpty()) $this->startOver();
+    }
+
+    public function dehydrate(): void
+    {
+        session([$this->sessionKey() => $this->only(self::STATE)]);
+    }
 
     public function render()
     {
-        return view('livewire.questions', [
-            'domainScores' => $this->finished && $this->exam
-                ? DomainScore::forQuestions($this->questions, fn (Question $question) => $this->answers[$question->id]['is_correct'] ?? false)
-                : [],
-        ]);
+        $view = $this->finished && $this->questions->isNotEmpty() ? $this->results() : [];
+
+        return view('livewire.questions', $view);
     }
 
     //--- --- Properties ----------------------------------------------------------------------------------------------
 
-    /**
-     * @return Collection<int, Question>
-     */
     public function getQuestionsProperty(): Collection
     {
-        if ($this->exam) return $this->exam->loadMissing('questions.answers')->questions;
+        $order = array_flip($this->questionIDs);
 
-        return Question::query()->where('domain', $this->domain)->with('answers')->get();
-    }
-
-    public function getCurrentQuestionProperty()
-    {
-        return $this->questions[$this->currentIndex] ?? null;
-    }
-
-    public function getQuestionHasResponseProperty(): bool
-    {
-        return isset($this->answers[$this->currentQuestion->id]);
-    }
-
-    public function getCorrectQuestionsCountProperty(): int
-    {
-        return collect($this->answers)->where('is_correct', true)->count();
+        return Question::query()
+            ->with('answers')
+            ->findMany($this->questionIDs)
+            ->sortBy(fn (Question $question) => $order[$question->id])
+            ->values();
     }
 
     //--- --- Helpers -------------------------------------------------------------------------------------------------
 
-    public function getQuestionStateClasses($question, $index): string
+    protected function sessionKey(): string
     {
-        $answer = $this->answers[$question->id] ?? null;
-
-        //if the question has been answered, return the state class based on the answer
-        if ($answer)
-            return $answer['is_correct'] ? 'border-green-500 bg-green-500 text-white' : 'border-red-500 bg-red-500 text-white';
-
-        //if it's the current question, return the current state class
-        if ($this->currentIndex === $index)
-            return 'border-blue-400 bg-white';
-
-        //return the default state class
-        return 'border-gray-300 bg-white text-gray-700';
+        return 'practice-' . match (true) {
+            $this->exam !== null   => 'exam-' . $this->exam->id,
+            $this->domain !== null => $this->domain->value,
+            $this->missed          => 'missed',
+            default                => 'quick',
+        };
     }
 
-    public function getQuestionCardStateClasses($answer): string
+    /**
+     * Set the questions for the next "missed questions" practice.
+     */
+    public static function prepareMissed(array $questionIDs): void
     {
-        $data = $this->answers[$answer->question_id] ?? null;
-
-        //if the question has been answered and the answer is correct, return the correct state class
-        if ($data && $data['answer_id'] === $answer->id && $data['is_correct'])
-            return 'border-green-500 bg-green-100';
-
-        //if the question has been answered and the answer is incorrect, return the incorrect state class
-        if ($data && $data['answer_id'] === $answer->id && !$data['is_correct'])
-            return 'border-red-500 bg-red-100';
-
-        $correctAnswer = $this->currentQuestion->answers->firstWhere('is_correct', true);
-
-        //if the question has been answered and the answer is incorrect, show the correct answer
-        if ($data && $correctAnswer->id === $answer->id)
-            return 'border-green-500 bg-green-100';
-
-        //if the answer is selected, just check the card state
-        if ($this->selectedAnswer === $answer->id)
-            return 'border-blue-500 bg-blue-100';
-
-        return $data ? 'border-gray-100 bg-gray-100' : 'border-gray-100 bg-gray-100 cursor-pointer hover:bg-blue-50';
+        session(['practice-missed' => ['questionIDs' => $questionIDs]]);
     }
 
-    public function isCorrectAnswer()
+    private function newQuestionIDs(): array
     {
-        if (!$this->questionHasResponse) return false;
+        //practice the same missed questions again
+        if ($this->missed) return $this->questionIDs;
 
-        $data = $this->answers[$this->currentQuestion->id];
+        $query = Question::query();
 
-        return $data['is_correct'];
+        return match (true) {
+            $this->exam !== null   => $query->where('exam_id', $this->exam->id)->orderBy('id')->pluck('id')->all(),
+            $this->domain !== null => $query->where('domain', $this->domain)->orderBy('id')->pluck('id')->all(),
+            default                => $query->inRandomOrder()->limit(self::QUICK_QUESTIONS)->pluck('id')->all(),
+        };
     }
 
     //--- --- Actions -------------------------------------------------------------------------------------------------
 
-    public function showQuestion($index)
+    public function startOver(): void
     {
-        if ($this->currentIndex === $index) return;
+        $this->reset('answers', 'currentIndex', 'finished');
 
-        $this->currentIndex = $index;
+        $this->questionIDs = $this->newQuestionIDs();
 
-        //select the answer if it has been answered
-        $this->selectedAnswer = $this->answers[$this->questions[$index]->id]['answer_id'] ?? null;
+        unset($this->questions);
     }
 
-    public function selectAnswer($answerID)
+    public function selectAnswer(int $answerID): void
     {
-        if ($this->questionHasResponse) return;
+        $question = $this->currentQuestion;
 
-        $this->selectedAnswer = $answerID;
+        //the first answer counts
+        if (isset($this->answers[$question->id]) || !$question->answers->contains('id', $answerID)) return;
+
+        $this->answers[$question->id] = $answerID;
+
+        $this->dispatch('answer-checked');
     }
 
-    public function submitAnswer(): void
-    {
-        if (!$this->selectedAnswer) return;
-
-        $answer = $this->currentQuestion->answers->firstWhere('id', $this->selectedAnswer);
-
-        $this->answers[$this->currentQuestion->id] = [
-            'answer_id'  => $answer->id,
-            'is_correct' => $answer->is_correct,
-        ];
-    }
-
-    public function nextQuestion(): void
-    {
-        $this->currentIndex++;
-
-        // Reset selected answer for the next question
-        $this->selectedAnswer = null;
-    }
-
-    public function finishTest(): void
+    public function finish(): void
     {
         $this->finished = true;
+
+        $this->dispatch('question-changed');
     }
 }

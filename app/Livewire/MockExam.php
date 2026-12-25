@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\AnswersQuestions;
 use App\Models\Exam;
-use App\Models\Question;
-use App\Support\DomainScore;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -13,6 +13,8 @@ use Livewire\Component;
  */
 class MockExam extends Component
 {
+    use AnswersQuestions;
+
     #[Locked]
     public Exam $exam;
 
@@ -23,12 +25,7 @@ class MockExam extends Component
     public ?int $finishedAt = null;
 
     #[Locked]
-    public array $answers = []; //selected answer ID by question ID
-
-    #[Locked]
     public array $flagged = []; //question IDs marked for review
-
-    public int $currentIndex = 0;
 
     private const STATE = ['startedAt', 'finishedAt', 'answers', 'flagged', 'currentIndex'];
 
@@ -52,23 +49,16 @@ class MockExam extends Component
 
     public function render()
     {
-        $this->exam->loadMissing('questions.answers');
-
         $this->finishWhenTimeIsUp();
 
-        //questions can be deleted from the admin panel during an attempt
-        $this->currentIndex = max(0, min($this->currentIndex, $this->exam->questions->count() - 1));
-
-        return view('livewire.mock-exam', [
-            'domainScores' => $this->finishedAt ? DomainScore::forQuestions($this->exam->questions, $this->isCorrect(...)) : [],
-        ]);
+        return view('livewire.mock-exam', $this->finishedAt ? $this->results() : []);
     }
 
     //--- --- Properties ----------------------------------------------------------------------------------------------
 
-    public function getCurrentQuestionProperty(): Question
+    public function getQuestionsProperty(): Collection
     {
-        return $this->exam->questions[$this->currentIndex];
+        return $this->exam->loadMissing('questions.answers')->questions;
     }
 
     public function getSecondsLeftProperty(): int
@@ -76,24 +66,7 @@ class MockExam extends Component
         return max(0, $this->startedAt + $this->exam->duration_minutes * 60 - now()->timestamp);
     }
 
-    public function getAnsweredCountProperty(): int
-    {
-        return $this->exam->questions->whereIn('id', array_keys($this->answers))->count();
-    }
-
-    public function getCorrectCountProperty(): int
-    {
-        return $this->exam->questions->filter($this->isCorrect(...))->count();
-    }
-
     //--- --- Helpers -------------------------------------------------------------------------------------------------
-
-    public function isCorrect(Question $question): bool
-    {
-        $answer = $question->answers->firstWhere('id', $this->answers[$question->id] ?? null);
-
-        return (bool) $answer?->is_correct;
-    }
 
     private function isRunning(): bool
     {
@@ -105,7 +78,7 @@ class MockExam extends Component
         if ($this->isRunning() && $this->secondsLeft === 0) $this->finish();
     }
 
-    private function sessionKey(): string
+    protected function sessionKey(): string
     {
         return 'mock-exam-' . $this->exam->id;
     }
@@ -117,6 +90,8 @@ class MockExam extends Component
         $this->reset(self::STATE);
 
         $this->startedAt = now()->timestamp;
+
+        $this->dispatch('question-changed');
     }
 
     public function selectAnswer(int $answerID): void
@@ -135,15 +110,12 @@ class MockExam extends Component
             : [...$this->flagged, $id];
     }
 
-    public function showQuestion(int $index): void
-    {
-        if ($this->exam->questions->has($index)) $this->currentIndex = $index;
-    }
-
     public function finish(): void
     {
         if (!$this->isRunning()) return;
 
         $this->finishedAt = min(now()->timestamp, $this->startedAt + $this->exam->duration_minutes * 60);
+
+        $this->dispatch('question-changed');
     }
 }

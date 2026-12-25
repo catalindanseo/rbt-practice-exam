@@ -65,7 +65,7 @@ class PracticeTest extends TestCase
             ->call('showQuestion', 1)
             ->call('selectAnswer', $this->answerID($second, false))
             ->call('finish')
-            ->assertSee('1 of 85 correct (1%)')
+            ->assertSee('1 of 85 correct')
             ->assertSee('You answered 2 of 85 questions')
             ->assertSee('Score by content area')
             ->assertSee($first->explanation_correct);
@@ -93,7 +93,6 @@ class PracticeTest extends TestCase
         $this->travel(10)->minutes();
 
         $exam = Livewire::test(MockExam::class, ['exam' => $this->exam->fresh()])
-            ->assertSee('1 of 85 answered')
             ->assertSet('flagged', [$first->id]);
 
         $this->assertSame(80 * 60, $exam->instance()->getSecondsLeftProperty());
@@ -123,12 +122,67 @@ class PracticeTest extends TestCase
         Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics])
             ->assertSee($questions[0]->title)
             ->call('selectAnswer', $this->answerID($questions[0], true))
-            ->call('submitAnswer')
             ->assertSee($questions[0]->explanation_correct)
-            ->call('nextQuestion')
+            ->call('showQuestion', 1)
             ->assertSee($questions[1]->title)
-            ->call('finishTest')
-            ->assertSee('1 of ' . $questions->count());
+            ->call('finish')
+            ->assertSee('1 of ' . $questions->count() . ' correct');
+    }
+
+    public function test_practice_keeps_the_first_answer_and_continues_after_a_refresh(): void
+    {
+        $question = $this->exam->questions->firstWhere('domain', ExamDomain::Ethics);
+        $wrong = $this->answerID($question, false);
+
+        Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics])
+            ->call('selectAnswer', $wrong)
+            ->call('selectAnswer', $this->answerID($question, true))
+            ->assertSet('answers', [$question->id => $wrong]);
+
+        Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics])
+            ->assertSet('answers', [$question->id => $wrong])
+            ->assertSee('Not quite')
+            ->call('startOver')
+            ->assertSet('answers', [])
+            ->assertDontSee('Not quite');
+    }
+
+    public function test_missed_questions_can_be_practiced_again(): void
+    {
+        $this->get('/practice/missed')->assertRedirect('/');
+
+        $questions = $this->exam->questions->where('domain', ExamDomain::Ethics)->values();
+        $test = Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics]);
+
+        foreach ($questions as $index => $question) {
+            $test->call('showQuestion', $index)->call('selectAnswer', $this->answerID($question, $index > 1));
+        }
+
+        $test->call('finish')->call('practiceMissed')->assertRedirect('/practice/missed');
+
+        $this->get('/practice/missed')->assertOk()->assertSee('Question 1 of 2');
+
+        Livewire::test(Questions::class, ['missed' => true])
+            ->assertCount('questionIDs', 2)
+            ->assertSet('answers', [])
+            ->call('startOver')
+            ->assertCount('questionIDs', 2);
+    }
+
+    public function test_home_starts_with_ten_random_questions(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Question 1 of 10');
+
+        Livewire::test(Questions::class)->assertCount('questionIDs', 10);
+    }
+
+    public function test_practice_survives_a_deleted_question(): void
+    {
+        $test = Livewire::test(Questions::class, ['domain' => ExamDomain::Ethics])->call('showQuestion', 11);
+
+        Question::query()->where('domain', ExamDomain::Ethics)->latest('id')->first()->delete();
+
+        $test->call('$refresh')->assertOk()->assertSee('of 11');
     }
 
     public function test_domain_without_questions_does_not_crash(): void
