@@ -1,52 +1,58 @@
-<html lang="{{ app()->getLocale() }}">
-    <head>
-        {{--- --- Meta Data -----------------------------------------------------------------------------------------}}
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+@php
+    $title = 'About Us | ' . config('site.name');
+    $description = 'Who makes ' . config('site.name') . ', where the practice questions come from, how they are checked and how to report a mistake.';
+@endphp
 
-        <meta name="author" content="RBT Practice Exam - {{ config('app.url') }}">
-        <meta name="keywords" content="rbt, practice, exam, questions, answers, quiz, test, certification, resources, study, guide">
-        <meta name="description" content="">
+<x-layout :title="$title" :description="$description" :exams="$exams" :breadcrumbs="['About us' => route('about')]">
+    <h1 class="text-title">About us</h1>
 
-        <meta property="og:title" content="RBT Practice Exam">
-        <meta property="og:description" content="">
-        <meta property="og:url" content="{{ url()->full() }}">
-        <meta property="og:type" content="website">
+    <p class="mt-5 text-lead max-w-prose">
+        {{ config('site.name') }} is a free study website for people who prepare for the Registered Behavior Technician® exam. You don't need an account, and there is no limit on the questions.
+    </p>
 
-        <link rel="canonical" href="{{ url()->full() }}">
+    <div class="mt-12 max-w-prose space-y-10">
+        <section>
+            <h2 class="text-heading">Where the questions come from</h2>
 
-        <link rel="icon" href="{{ asset('images/world.svg') }}" type="image/x-icon">
+            <p class="mt-3">
+                We write the questions for this website. They follow the six content areas of the RBT Test Content Outline (3rd ed.), in the same proportions as the official exam. They are not real exam questions, and we never ask people to share those.
+            </p>
+        </section>
 
-        {{-- --- Title ----------------------------------------------------------------------------------------------}}
-        <title>RBT Practice Exam</title>
+        <section>
+            <h2 class="text-heading">How we check them</h2>
 
-        {{--- --- Styles --------------------------------------------------------------------------------------------}}
-        @vite('resources/css/app.css')
-    </head>
+            <p class="mt-3">
+                We compare the questions, the study guide and the facts about the exam with the documents that the BACB publishes. Each guide shows the date of the last check and links to those documents. The BACB has not reviewed or approved this website.
+            </p>
 
-    <body class="flex flex-col min-h-screen">
-        @include('components.nav')
+            <p class="mt-3">
+                We can still make mistakes. If something looks wrong, select "Report a problem" under the explanation of a question. At work, always follow your supervisor and the written plan of your client.
+            </p>
+        </section>
 
-        @include('components.navigation-bar')
+        <section>
+            <h2 class="text-heading">What a score means</h2>
 
-        <main class="flex flex-col flex-grow max-w-screen-2xl mx-auto py-8 px-5 md:px-16 md:py-10">
-            <h1 class="text-4xl text-gray-900">About Us</h1>
+            <p class="mt-3">
+                A score here shows which areas you know and which need more practice. It is not an official score and can't promise that you will pass.
+            </p>
+        </section>
 
-            <h2 class="mt-10 text-xl text-gray-700">
-                This is a free website that is dedicated to RBT test prep. We provide online practice questions that can be used to study for the Registered Behavior Technician certification exam. We are not affiliated with, or endorsed by, the Behavior Analyst Certification Board, Inc.® (BACB®)
-            </h2>
+        @if(config('site.owner') || config('site.email'))
+            <section>
+                <h2 class="text-heading">Contact</h2>
 
-            <h2 class="mt-8 text-xl text-gray-700">
-                Our free practice tests focus on the important topics and skills that behavior technicians must know in order to pass their exam. The questions are scored instantly, and thorough explanations are provided for each of the answers.
-            </h2>
+                <p class="mt-3">
+                    @if(config('site.owner'))
+                        The website is run by {{ config('site.owner') }}.
+                    @endif
 
-            <h2 class="mt-8 text-xl text-gray-700">
-                If you have any suggestions for improving our RBT test prep resources, please contact us. Thanks for visiting our website and good luck with your exam!
-            </h2>
-        </main>
-
-        @include('components.footer')
-    </body>
-</html>
+                    @if(config('site.email'))
+                        Write to us at <a href="mailto:{{ config('site.email') }}" class="link">{{ config('site.email') }}</a>.
+                    @endif
+                </p>
+            </section>
+        @endif
+    </div>
+</x-layout>

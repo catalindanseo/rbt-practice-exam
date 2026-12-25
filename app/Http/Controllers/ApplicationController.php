@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\Question;
 
 class ApplicationController extends Controller
 {
@@ -11,9 +12,10 @@ class ApplicationController extends Controller
      */
     public function home()
     {
-        $exams = Exam::query()->get();
+        $exams = Exam::query()->withCount('questions')->get();
+        $practiceDomains = Question::practiceDomains();
 
-        return view('home', compact('exams'));
+        return view('home', compact('exams', 'practiceDomains'));
     }
 
     /**
