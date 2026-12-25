@@ -74,6 +74,10 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 The 85 mock exam questions are in `database/data/mock_exam_questions.php`. Add them to the database with `php artisan migrate` and `php artisan db:seed --class=MockExamSeeder`. The seeder can be run more than once and does not change existing exams.
 
+### Site Name
+
+The public name in the header, footer and page titles comes from `SITE_NAME` in `.env`. Set `APP_URL` to the domain of the website.
+
 ### Contributing
 
 Contributions, bug reports, and documentation improvements are welcome via issues and pull requests.

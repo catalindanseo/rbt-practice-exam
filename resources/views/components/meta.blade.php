@@ -4,7 +4,7 @@
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<meta name="author" content="RBT Practice Exam - {{ config('app.url') }}">
+<meta name="author" content="{{ config('site.name') }} - {{ config('app.url') }}">
 <meta name="keywords" content="rbt, practice, exam, questions, answers, quiz, test, certification, resources, study, guide">
 <meta name="description" content="{{ $description }}">
 
@@ -12,6 +12,9 @@
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:type" content="website">
+
+<meta property="og:site_name" content="{{ config('site.name') }}">
+<meta name="theme-color" content="#ffc93c">
 
 <link rel="canonical" href="{{ url()->current() }}">
 

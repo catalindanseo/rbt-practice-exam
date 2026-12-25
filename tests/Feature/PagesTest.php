@@ -40,13 +40,13 @@ class PagesTest extends TestCase
     public function test_home_shows_the_2026_exam_outline(): void
     {
         $this->get('/')->assertSeeInOrder([
-            'Data Collection and Graphing – 13 questions',
-            'Behavior Assessment – 8 questions',
-            'Behavior Acquisition – 19 questions',
-            'Behavior Reduction – 14 questions',
-            'Documentation and Reporting – 10 questions',
-            'Ethics – 11 questions',
-        ]);
+            'Data Collection and Graphing</h3>', '13</b> questions',
+            'Behavior Assessment</h3>', '8</b> questions',
+            'Behavior Acquisition</h3>', '19</b> questions',
+            'Behavior Reduction</h3>', '14</b> questions',
+            'Documentation and Reporting</h3>', '10</b> questions',
+            'Ethics</h3>', '11</b> questions',
+        ], false);
     }
 
     public function test_exam_page_shows_the_quiz_and_its_own_meta(): void
